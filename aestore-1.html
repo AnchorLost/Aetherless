@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>AE Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{width:100%;overflow-x:hidden;scroll-behavior:smooth;}
+body{width:100%;min-height:100vh;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;}
+:root{
+  --ac:#e8000d;--ac2:#ff4040;--ac3:rgba(232,0,13,.13);
+  --bg:#070707;--bg2:#0d0d0d;--bg3:#111;--bg4:#181818;--bg5:#1e1e1e;
+  --card:#0c0c0c;--border:#1c1c1c;--border2:#242424;--border3:#2e2e2e;
+  --text:#f2f2f2;--text2:#aaa;--muted:#555;
+  --green:#00e676;--green2:rgba(0,230,118,.13);
+  --orange:#ffaa00;--red2:#ff4444;--red3:rgba(255,68,68,.13);
+  --blue:#3b82f6;--purple:#a855f7;--cyan:#06b6d4;
+  --nh:60px;--r:14px;
+}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:#252525;border-radius:3px;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(rgba(232,0,13,.015)1px,transparent 1px),linear-gradient(90deg,rgba(232,0,13,.015)1px,transparent 1px);
+  background-size:48px 48px;}
+body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 50% at 50% -5%,rgba(232,0,13,.07),transparent 65%);}
+
+/* ── VIEWS ── */
+.view{display:none;width:100%;position:relative;z-index:1;}
+.view.active{display:block;}
+#view-admin{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;background:var(--bg);overflow:hidden;}
+#view-admin.active{display:flex;}
+
+/* ── NAVBAR ── */
+#store-nav{position:fixed;top:0;left:0;right:0;z-index:200;height:var(--nh);padding:0 18px;
+  display:flex;align-items:center;gap:10px;
+  background:rgba(7,7,7,.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(232,0,13,.08);}
+.nav-brand{display:flex;align-items:center;gap:9px;cursor:pointer;flex-shrink:0;text-decoration:none;}
+#nav-logo{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 14px rgba(232,0,13,.45);background:#100000;flex-shrink:0;}
+.nav-name{font-family:'Orbitron',monospace;font-weight:900;font-size:12px;letter-spacing:2px;color:#fff;white-space:nowrap;}
+.nav-name .accent{color:var(--ac);}
+.nav-center{flex:1;max-width:340px;margin:0 auto;}
+.nav-search{position:relative;}
+.nav-search input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:100px;
+  color:var(--text);padding:8px 14px 8px 36px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;}
+.nav-search input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac3);}
+.nav-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none;}
+.nav-acts{display:flex;align-items:center;gap:5px;flex-shrink:0;margin-left:auto;}
+.nbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:9px;
+  font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;
+  border:1px solid transparent;white-space:nowrap;text-decoration:none;background:transparent;}
+.nbtn-wa{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border-color:#22c55e;}
+.nbtn-wa:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(34,197,94,.4);}
+.nbtn-cart{background:var(--bg3);border-color:var(--border2);color:var(--text2);position:relative;}
+.nbtn-cart:hover{border-color:var(--orange);color:var(--orange);}
+.cart-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--ac);border-radius:50%;
+  font-size:9px;font-weight:700;color:#fff;display:none;align-items:center;justify-content:center;}
+.nbtn-admin{border-color:var(--border2);color:var(--text2);}
+.nbtn-admin:hover{border-color:var(--ac);color:var(--ac);}
+.nbtn-user{background:var(--bg3);border-color:var(--border2);color:var(--text2);}
+.nbtn-user:hover{border-color:var(--blue);color:var(--blue);}
+@media(max-width:640px){
+  .nav-center{display:none;}
+  .nbtn .btn-text{display:none;}
+  .nbtn{width:36px;height:36px;padding:0;border-radius:50%;}
+  .nav-name{font-size:10px;}
+  #nav-logo{width:30px;height:30px;}
+}
+.mobile-search-bar{display:none;padding:10px 14px 0;margin-top:var(--nh);position:relative;z-index:1;}
+.mobile-search-bar input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:100px;
+  color:var(--text);padding:9px 14px 9px 38px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+.mobile-search-bar input:focus{border-color:var(--ac);}
+.mobile-search-icon{position:absolute;left:26px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+@media(max-width:640px){.mobile-search-bar{display:block;}.nav-center{display:none!important;}}
+
+/* user dropdown */
+.user-dd{position:relative;}
+.user-avatar-sm{width:30px;height:30px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;border:1px solid var(--border2);}
+.user-menu{position:absolute;top:calc(100%+8px);right:0;min-width:190px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:13px;padding:6px;box-shadow:0 8px 36px rgba(0,0,0,.8);
+  z-index:600;display:none;animation:mIn .15s ease;}
+.user-menu.on{display:block;}
+.um-info{padding:9px 11px;border-bottom:1px solid var(--border);margin-bottom:5px;display:flex;align-items:center;gap:9px;}
+.um-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border2);}
+.um-txt .um-name{font-weight:700;font-size:13px;}
+.um-txt .um-role{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+.um-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .14s;}
+.um-item:hover{background:var(--bg3);color:var(--text);}
+.um-item.danger{color:var(--red2);}
+.um-item.danger:hover{background:var(--red3);}
+
+/* ── PROMO BANNER ── */
+.promo-banner{background:linear-gradient(135deg,var(--ac),#700008);padding:9px 16px;text-align:center;
+  font-size:12px;font-weight:600;color:#fff;position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:var(--nh);}
+.promo-banner.hidden{display:none;}
+.promo-close{background:transparent;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:14px;position:absolute;right:14px;}
+
+/* ── HERO BANNER SLIDER ── */
+.hero-banner{position:relative;z-index:1;width:100%;padding:28px 20px 0;background:transparent;}
+@media(max-width:640px){.hero-banner{padding:16px 12px 0;}}
+.hb-outer{
+  position:relative;max-width:900px;margin:0 auto;
+  border-radius:22px;overflow:hidden;
+  background:#000;
+  box-shadow:
+    0 0 0 1px rgba(232,0,13,.18),
+    0 0 0 3px rgba(0,0,0,.9),
+    0 0 0 4px rgba(232,0,13,.08),
+    0 8px 48px rgba(0,0,0,.85),
+    0 0 80px rgba(232,0,13,.08);
+}
+/* Screen chrome top bar */
+.hb-chrome{
+  position:absolute;top:0;left:0;right:0;height:28px;z-index:10;
+  background:linear-gradient(180deg,rgba(10,10,10,.98),rgba(10,10,10,.7));
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;border-bottom:1px solid rgba(232,0,13,.12);
+  backdrop-filter:blur(10px);
+}
+.hb-chrome-dots{display:flex;gap:5px;align-items:center;}
+.hb-chrome-dot{width:8px;height:8px;border-radius:50%;}
+.hb-chrome-dot.r{background:#ff5f57;}.hb-chrome-dot.y{background:#febc2e;}.hb-chrome-dot.g{background:#28c840;}
+.hb-chrome-title{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:2px;color:rgba(255,255,255,.3);text-transform:uppercase;}
+.hb-chrome-bar{display:flex;gap:4px;align-items:center;}
+.hb-chrome-bar span{width:14px;height:2px;border-radius:1px;background:rgba(232,0,13,.35);}
+.hb-slider{position:relative;width:100%;aspect-ratio:16/7;overflow:hidden;background:#050505;margin-top:28px;}
+@media(max-width:640px){.hb-slider{aspect-ratio:16/9;}}
+.hb-track{display:flex;transition:transform .55s cubic-bezier(.4,0,.2,1);height:100%;}
+.hb-slide{min-width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;background:#050505;}
+.hb-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.hb-slide-empty{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);}
+.hb-slide-empty .hb-empty-icon{font-size:42px;opacity:.3;}
+.hb-slide-empty p{font-size:11px;opacity:.4;}
+/* Cinematic overlays */
+.hb-overlay{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(0,0,0,.15) 0%,transparent 25%,transparent 70%,rgba(0,0,0,.55) 100%),
+    linear-gradient(to right,rgba(0,0,0,.3) 0%,transparent 35%,transparent 65%,rgba(0,0,0,.2) 100%);}
+/* Scan lines effect */
+.hb-scanlines{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.04;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,#000 2px,#000 4px);}
+/* Bottom glow line */
+.hb-glow-line{position:absolute;bottom:0;left:0;right:0;height:2px;z-index:4;
+  background:linear-gradient(90deg,transparent,var(--ac),rgba(255,64,64,.8),var(--ac),transparent);}
+.hb-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:8px;border:none;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(6px);color:#fff;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;z-index:6;transition:all .18s;
+  opacity:0;border:1px solid rgba(255,255,255,.08);}
+.hb-outer:hover .hb-arrow{opacity:1;}
+.hb-arrow:hover{background:var(--ac);border-color:var(--ac);transform:translateY(-50%) scale(1.08);}
+.hb-arrow.l{left:10px;}.hb-arrow.r{right:10px;}
+.hb-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:7;}
+.hbd{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;transition:all .22s;}
+.hbd.on{background:var(--ac);width:20px;border-radius:3px;box-shadow:0 0 6px rgba(232,0,13,.6);}
+/* Bottom chrome bar */
+.hb-chrome-bottom{
+  height:16px;background:linear-gradient(180deg,rgba(10,10,10,.85),rgba(6,6,6,1));
+  border-top:1px solid rgba(232,0,13,.1);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.hb-chrome-bottom span{width:30px;height:2px;border-radius:1px;background:rgba(232,0,13,.2);}
+.hb-chrome-bottom span.mid{width:60px;background:rgba(232,0,13,.35);}
+.hb-empty-state{
+  max-width:900px;margin:0 auto;
+  border-radius:22px;overflow:hidden;aspect-ratio:16/7;background:#050505;
+  border:1px solid rgba(232,0,13,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);
+  box-shadow:0 8px 40px rgba(0,0,0,.7);
+}
+@media(max-width:640px){.hb-empty-state{aspect-ratio:16/9;border-radius:14px;}}
+
+/* ── HERO TEXT ── */
+.hero{position:relative;z-index:1;text-align:center;padding:28px 16px 32px;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:100px;
+  background:rgba(232,0,13,.08);border:1px solid rgba(232,0,13,.2);
+  font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ac2);margin-bottom:16px;}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ac);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+.hero h1{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(20px,5vw,50px);line-height:1.1;margin-bottom:10px;}
+.hero h1 .ac{color:var(--ac);}
+.hero-sub{color:var(--text2);font-size:13px;max-width:420px;margin:0 auto 28px;line-height:1.65;}
+.hero-stats{display:flex;justify-content:center;gap:clamp(14px,5vw,50px);}
+.hst-n{font-family:'Orbitron',monospace;font-size:clamp(22px,4.5vw,34px);font-weight:900;color:var(--ac);line-height:1;}
+.hst-l{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.hst-sep{width:1px;background:var(--border2);align-self:stretch;margin:3px 0;}
+
+/* ── CONTROLS ── */
+.controls{position:sticky;top:var(--nh);z-index:100;background:rgba(7,7,7,.96);
+  backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:9px 14px;}
+.controls-inner{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:5px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.controls-inner::-webkit-scrollbar{display:none;}
+.fp{flex-shrink:0;padding:5px 13px;border-radius:100px;border:1px solid var(--border2);background:transparent;
+  color:var(--text2);font-size:11px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.fp:hover{border-color:var(--ac);color:var(--ac);}
+.fp.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 2px 12px rgba(232,0,13,.35);}
+.ctrl-divider{width:1px;height:20px;background:var(--border2);flex-shrink:0;margin:0 3px;}
+.sort-dd{flex-shrink:0;margin-left:auto;padding:5px 10px;border-radius:8px;border:1px solid var(--border2);
+  background:var(--bg3);color:var(--text2);font-size:11px;font-family:'DM Sans',sans-serif;cursor:pointer;outline:none;}
+.sort-dd option{background:var(--bg2);}
+
+/* ── GRID ── */
+.shop{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:18px 12px 100px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-lbl{font-size:9px;font-weight:700;letter-spacing:3px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:10px;}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+.sec-count{font-size:10px;color:var(--muted);}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;}
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.empty-icon{font-size:52px;filter:grayscale(1);opacity:.4;}
+.empty-state h3{font-size:16px;color:var(--text2);}
+.empty-state p{font-size:12px;color:var(--muted);}
+
+/* ── PRODUCT CARD ── */
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;
+  transition:transform .28s,border-color .28s,box-shadow .28s;position:relative;
+  animation:cardIn .35s ease both;display:flex;flex-direction:column;cursor:pointer;}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.pcard:hover{transform:translateY(-4px);border-color:rgba(232,0,13,.3);box-shadow:0 12px 32px rgba(0,0,0,.5);}
+.pcard.is-sold{opacity:.6;filter:grayscale(.4);}
+.pcard.wishlist-active{border-color:rgba(255,170,0,.35)!important;}
+/* Cover image area */
+.p-cover{position:relative;width:100%;aspect-ratio:16/9;background:var(--bg3);overflow:hidden;}
+.p-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s;}
+.pcard:hover .p-cover img{transform:scale(1.04);}
+.p-cover-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.p-gm{position:absolute;top:8px;left:8px;z-index:4;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);
+  color:#fff;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:6px;}
+.p-tag{position:absolute;top:8px;right:8px;z-index:4;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:6px;}
+.p-tag.new{background:var(--green);color:#000;}.p-tag.pop{background:var(--orange);color:#000;}.p-tag.sale{background:var(--purple);color:#fff;}
+.p-sold-ov{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',monospace;font-size:16px;font-weight:900;color:var(--red2);letter-spacing:4px;}
+.btn-wish{position:absolute;bottom:7px;right:7px;z-index:5;width:27px;height:27px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.72);color:var(--muted);font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;opacity:0;}
+.pcard:hover .btn-wish{opacity:1;}
+.btn-wish.on{color:var(--red2);opacity:1!important;}
+.pbody{padding:11px;flex:1;display:flex;flex-direction:column;}
+.pmeta{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted);margin-bottom:5px;flex-wrap:wrap;}
+.pmeta-rat{color:var(--orange);}
+.ptitle{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;line-height:1.25;margin-bottom:4px;}
+.pdesc{font-size:11px;color:var(--text2);line-height:1.5;margin-bottom:9px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px;flex:1;}
+.pfoot{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto;}
+.pprice-wrap{display:flex;flex-direction:column;}
+.pprice{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--ac2);}
+.pprice-old{font-size:9px;color:var(--muted);text-decoration:line-through;}
+.pbtns{display:flex;gap:4px;flex-shrink:0;}
+.btn-beli{background:linear-gradient(135deg,var(--ac),#900008);color:#fff;border:none;padding:6px 11px;border-radius:8px;
+  font-size:10px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'DM Sans',sans-serif;
+  transition:all .18s;display:inline-flex;align-items:center;gap:3px;}
+.btn-beli:hover{transform:scale(1.05);box-shadow:0 4px 14px rgba(232,0,13,.45);}
+.btn-beli[disabled]{background:var(--bg3);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-sm{background:transparent;border:1px solid var(--border2);color:var(--text2);padding:6px 9px;border-radius:8px;
+  font-size:10px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-sm:hover{border-color:var(--orange);color:var(--orange);}
+.feat-tags{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:7px;}
+.feat-tag{font-size:9px;padding:2px 6px;border-radius:4px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);}
+.pstock{margin:6px 0 2px;}
+.pstock-bar{height:2px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.pstock-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--ac));border-radius:2px;}
+.pstock-txt{font-size:9px;color:var(--muted);margin-top:2px;}
+
+/* ── PRODUCT DETAIL PAGE ── */
+#view-product{background:var(--bg);}
+.pd-back{display:inline-flex;align-items:center;gap:6px;color:var(--text2);font-size:12px;cursor:pointer;
+  padding:9px 0;transition:color .18s;text-decoration:none;}
+.pd-back:hover{color:var(--ac);}
+.pd-wrap{max-width:820px;margin:0 auto;padding:calc(var(--nh)+12px) 14px 60px;}
+.pd-grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start;}
+@media(max-width:700px){.pd-grid{grid-template-columns:1fr;gap:12px;}}
+/* Product slider in detail */
+.pd-sl-wrap{position:relative;border-radius:var(--r);overflow:hidden;background:var(--bg3);}
+.pd-sl-track-wrap{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;}
+.pd-sl-track{display:flex;transition:transform .38s cubic-bezier(.4,0,.2,1);height:100%;}
+.pd-sl-slide{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.pd-sl-slide img{width:100%;height:100%;object-fit:cover;}
+.pd-sl-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:80px;background:var(--bg3);}
+.pd-sl-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.75);color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  z-index:5;transition:all .18s;}
+.pd-sl-arrow:hover{background:var(--ac);}
+.pd-sl-arrow.l{left:8px;}.pd-sl-arrow.r{right:8px;}
+.pd-sl-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:5;}
+.pd-sl-thumb{display:flex;gap:5px;padding:8px 0 0;flex-wrap:wrap;}
+.pd-sl-thumb-item{width:52px;height:52px;border-radius:7px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .18s;flex-shrink:0;}
+.pd-sl-thumb-item.on{border-color:var(--ac);}
+.pd-sl-thumb-item img{width:100%;height:100%;object-fit:cover;}
+/* Detail info */
+.pd-info{display:flex;flex-direction:column;gap:9px;}
+.pd-badge{display:inline-flex;padding:2px 9px;border-radius:100px;background:var(--ac3);border:1px solid var(--ac);color:var(--ac2);font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;width:fit-content;}
+.pd-title{font-family:"Rajdhani",sans-serif;font-size:22px;font-weight:700;line-height:1.15;}
+.pd-tags{display:flex;gap:4px;flex-wrap:wrap;}
+.pd-tag{font-size:9px;padding:2px 7px;border-radius:5px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);}
+.pd-desc{font-size:12px;color:var(--text2);line-height:1.65;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px;}
+.pd-price{font-family:"Orbitron",monospace;font-size:20px;font-weight:900;color:var(--ac2);}
+.pd-price-old{font-size:11px;color:var(--muted);text-decoration:line-through;margin-bottom:1px;}
+.pd-stats-row{display:flex;gap:10px;flex-wrap:wrap;}
+.pd-stat{font-size:10px;color:var(--text2);display:flex;align-items:center;gap:3px;}
+.pd-actions{display:flex;flex-direction:column;gap:6px;}
+.pd-btn-buy{background:linear-gradient(135deg,var(--ac),#900008);color:#fff;border:none;padding:10px;border-radius:9px;font-size:12px;font-weight:700;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .2s;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px;}
+.pd-btn-buy:hover{box-shadow:0 4px 18px rgba(232,0,13,.45);}
+.pd-btn-buy[disabled]{background:var(--bg3);color:var(--muted);cursor:not-allowed;}
+.pd-btn-row{display:flex;gap:5px;}
+.pd-btn-chat{flex:1;background:linear-gradient(135deg,rgba(168,85,247,.18),rgba(109,40,217,.18));border:1px solid rgba(168,85,247,.35);color:var(--purple);padding:8px 6px;border-radius:9px;font-size:11px;font-weight:600;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .18s;text-align:center;}
+.pd-btn-chat:hover{background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(109,40,217,.28));}
+.pd-btn-wish{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:8px 6px;border-radius:9px;font-size:11px;font-weight:600;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .18s;text-align:center;}
+.pd-btn-wish:hover{border-color:var(--orange);color:var(--orange);}
+.pd-btn-cart{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:8px 6px;border-radius:9px;font-size:11px;font-weight:600;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .18s;text-align:center;}
+.pd-btn-cart:hover{border-color:var(--orange);color:var(--orange);}
+.pd-btn-share{flex:1;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:8px 6px;border-radius:9px;font-size:11px;font-weight:600;font-family:"DM Sans",sans-serif;cursor:pointer;transition:all .18s;text-align:center;}
+.pd-btn-share:hover{border-color:var(--cyan);color:var(--cyan);}
+/* Reviews in detail */
+.pd-reviews{margin-top:20px;}
+.pd-sec-title{font-family:"Rajdhani",sans-serif;font-size:18px;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:8px;}
+.pd-sec-title::after{content:"";flex:1;height:1px;background:var(--border);}
+.rev-list-pd{display:flex;flex-direction:column;gap:7px;margin-bottom:13px;}
+.ri{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.ri-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.ri-name{font-weight:600;font-size:12px;}
+.ri-stars{color:var(--orange);font-size:12px;}
+.ri-text{font-size:12px;color:var(--text2);line-height:1.5;}
+.ri-date{font-size:10px;color:var(--muted);margin-top:2px;}
+.rev-empty{text-align:center;color:var(--muted);font-size:12px;padding:18px 0;}
+.rev-avg-bar{display:flex;align-items:center;gap:11px;padding:11px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:11px;}
+.rev-avg-num{font-family:"Orbitron",monospace;font-size:28px;font-weight:900;color:var(--orange);}
+.rev-form{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:14px;}
+.stars{display:flex;gap:5px;font-size:22px;cursor:pointer;margin-bottom:9px;user-select:none;}
+.stars span{color:#1e1e1e;transition:color .1s,transform .1s;}
+.stars span.on{color:var(--orange);}
+.stars span:hover{transform:scale(1.2);}
+/* tip box */
+.tip-box{background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.18);border-radius:9px;padding:9px 11px;}
+.tip-box h4{font-size:10px;font-weight:700;color:var(--blue);margin-bottom:5px;letter-spacing:.5px;}
+.tip-box ul{padding-left:13px;color:var(--text2);font-size:10px;line-height:1.75;}
+.tip-box li{margin-bottom:1px;}
+
+/* ── MODAL ── */
+.ov{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.9);
+  backdrop-filter:blur(12px);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.ov.on{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:480px;
+  padding:24px;position:relative;animation:mIn .22s ease;margin:auto;}
+.modal.w{max-width:540px;}.modal.fw{max-width:700px;}.modal.lg{max-width:620px;}
+@keyframes mIn{from{opacity:0;transform:scale(.96)translateY(8px);}to{opacity:1;transform:scale(1)translateY(0);}}
+.mcls{position:absolute;top:14px;right:14px;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:12px;
+  display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.mcls:hover{border-color:var(--ac);color:#fff;background:var(--ac);}
+.modal h2{font-family:'Orbitron',monospace;font-size:15px;margin-bottom:3px;padding-right:32px;}
+.msub{font-size:12px;color:var(--text2);margin-bottom:16px;}
+.fg{margin-bottom:11px;}
+.fg label{display:block;font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px;}
+.fg input,.fg textarea,.fg select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;
+  color:var(--text);padding:9px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:all .18s;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac3);}
+.fg textarea{min-height:68px;resize:vertical;}
+.fg select option{background:var(--bg2);}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:420px){.r2,.r3{grid-template-columns:1fr;}}
+.btn-main{width:100%;background:linear-gradient(135deg,var(--ac),#900008);color:#fff;border:none;padding:11px;
+  border-radius:10px;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;margin-top:5px;}
+.btn-main:hover{box-shadow:0 4px 20px rgba(232,0,13,.45);transform:translateY(-1px);}
+.btn-sec{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:9px 14px;border-radius:9px;
+  font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;}
+.btn-sec:hover{border-color:var(--ac);color:var(--ac);}
+.errbox{background:rgba(232,0,13,.08);border:1px solid rgba(232,0,13,.25);color:#ff7070;padding:9px 12px;
+  border-radius:8px;font-size:12px;margin-bottom:11px;display:none;}
+.okbox{background:var(--green2);border:1px solid rgba(0,230,118,.25);color:var(--green);padding:9px 12px;
+  border-radius:8px;font-size:12px;margin-bottom:11px;display:none;}
+/* auth tabs */
+.auth-tabs{display:flex;gap:0;margin-bottom:16px;background:var(--bg3);border-radius:10px;padding:3px;}
+.auth-tab{flex:1;padding:8px;border-radius:8px;border:none;background:transparent;color:var(--text2);
+  font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .18s;}
+.auth-tab.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(232,0,13,.4);}
+/* img upload */
+.img-drop{border:2px dashed var(--border2);border-radius:9px;padding:14px;text-align:center;cursor:pointer;transition:all .18s;margin-bottom:7px;}
+.img-drop:hover{border-color:var(--ac);background:var(--ac3);}
+.img-drop p{color:var(--muted);font-size:11px;}
+.img-thumbs-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;}
+.img-th{position:relative;width:60px;height:60px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);overflow:hidden;}
+.img-th img{width:100%;height:100%;object-fit:cover;}
+.img-th-x{position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:4px;background:rgba(0,0,0,.85);
+  border:none;color:#fff;font-size:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.img-th-x:hover{background:var(--ac);}
+.cover-preview{width:100%;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--bg3);border:1px solid var(--border2);margin-bottom:7px;display:flex;align-items:center;justify-content:center;}
+.cover-preview img{width:100%;height:100%;object-fit:cover;}
+/* login hd */
+.login-hd{text-align:center;margin-bottom:20px;}
+.login-hd img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--ac);box-shadow:0 0 20px rgba(232,0,13,.4);}
+.login-hd h2{margin-top:9px;font-family:'Orbitron',monospace;font-size:15px;}
+.login-hd p{color:var(--text2);font-size:12px;margin-top:2px;}
+/* role pill */
+.role-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.role-owner{background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.3);color:var(--orange);}
+.role-admin{background:rgba(232,0,13,.1);border:1px solid rgba(232,0,13,.25);color:var(--ac2);}
+.role-user{background:var(--bg4);border:1px solid var(--border2);color:var(--text2);}
+/* exp tag */
+.exp-tag{font-size:9px;padding:2px 7px;border-radius:6px;}
+.exp-ok{background:var(--green2);color:var(--green);}
+.exp-warn{background:rgba(255,170,0,.12);color:var(--orange);}
+.exp-perm{background:rgba(59,130,246,.1);color:var(--blue);}
+.exp-expired{background:var(--red3);color:var(--red2);}
+/* toggle */
+.toggle-wrap{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.toggle-label{font-size:12px;color:var(--text2);flex:1;}
+.toggle{position:relative;width:38px;height:22px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border2);border-radius:100px;cursor:pointer;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;top:3px;left:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle input:checked+.toggle-slider{background:var(--ac);}
+.toggle input:checked+.toggle-slider::before{transform:translateX(16px);}
+/* profile upload circle */
+.prof-circle{width:76px;height:76px;border-radius:50%;border:2px dashed var(--border2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;background:var(--bg3);transition:border-color .18s;overflow:hidden;flex-shrink:0;}
+.prof-circle:hover{border-color:var(--ac);}
+.prof-circle img{width:100%;height:100%;object-fit:cover;}
+
+/* ── CART SIDEBAR ── */
+#cart-sidebar{position:fixed;top:0;right:-380px;width:360px;height:100vh;background:var(--bg2);
+  border-left:1px solid var(--border);z-index:500;transition:right .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.6);}
+#cart-sidebar.open{right:0;}
+.cart-head{padding:17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cart-head h3{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;}
+.cart-close{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:29px;height:29px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.cart-close:hover{border-color:var(--ac);color:var(--ac);}
+.cart-body{flex:1;overflow-y:auto;padding:13px;}
+.cart-item{display:flex;gap:9px;align-items:center;padding:9px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;}
+.cart-item-img{width:44px;height:44px;border-radius:7px;object-fit:cover;background:var(--bg4);flex-shrink:0;}
+.cart-item-info{flex:1;min-width:0;}
+.cart-item-name{font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cart-item-price{font-size:11px;color:var(--ac2);font-family:'Orbitron',monospace;margin-top:2px;}
+.cart-item-del{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px;transition:color .18s;}
+.cart-item-del:hover{color:var(--red2);}
+.cart-empty{text-align:center;padding:44px 16px;color:var(--muted);}
+.cart-foot{padding:13px;border-top:1px solid var(--border);}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.cart-total-val{font-family:'Orbitron',monospace;font-size:15px;font-weight:700;color:var(--ac2);}
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:499;display:none;backdrop-filter:blur(4px);}
+.cart-overlay.on{display:block;}
+
+/* ── CHAT WIDGET ── */
+#chat-fab{position:fixed;bottom:24px;right:24px;z-index:490;width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),#6d28d9);border:2px solid rgba(168,85,247,.35);
+  box-shadow:0 4px 20px rgba(168,85,247,.45);display:none;align-items:center;justify-content:center;
+  cursor:pointer;font-size:20px;transition:all .2s;}
+#chat-fab:hover{transform:scale(1.1);}
+#chat-fab.visible{display:flex;}
+.chat-fab-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--ac);border:2px solid var(--bg);display:none;}
+.chat-fab-dot.on{display:block;}
+#chat-window{position:fixed;bottom:88px;right:24px;z-index:491;width:320px;height:430px;
+  background:var(--bg2);border:1px solid var(--border2);border-radius:16px;
+  box-shadow:0 12px 48px rgba(0,0,0,.8);display:none;flex-direction:column;overflow:hidden;animation:mIn .22s ease;}
+#chat-window.open{display:flex;}
+.cw-head{padding:12px 13px;background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(68,136,255,.1));
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.cw-head-info{display:flex;align-items:center;gap:8px;}
+.cw-contact-avatar{width:32px;height:32px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.cw-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;}
+.cw-online{font-size:9px;color:var(--green);display:flex;align-items:center;gap:3px;}
+.cw-online::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);}
+.cw-close{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:15px;width:27px;height:27px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.cw-close:hover{background:var(--bg3);color:var(--text);}
+/* chat contact list in widget */
+.cw-contact-list{flex:1;overflow-y:auto;padding:8px;}
+.cw-contact-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;transition:all .14s;border:1px solid transparent;}
+.cw-contact-item:hover{background:var(--bg3);border-color:var(--border2);}
+.cw-contact-item.on{background:rgba(232,0,13,.07);border-color:rgba(232,0,13,.2);}
+.cw-contact-info{flex:1;min-width:0;}
+.cw-contact-name{font-weight:600;font-size:12px;}
+.cw-contact-role{font-size:9px;color:var(--muted);}
+/* chat messages */
+.cw-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;}
+.cw-msgs::-webkit-scrollbar{width:2px;}
+.msg-bubble{max-width:82%;padding:8px 11px;border-radius:12px;font-size:12px;line-height:1.5;}
+.msg-bubble.mine{background:linear-gradient(135deg,var(--purple),#6d28d9);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.msg-bubble.theirs{background:var(--bg3);border:1px solid var(--border2);align-self:flex-start;border-bottom-left-radius:3px;}
+.msg-bubble.admin-r{background:linear-gradient(135deg,rgba(232,0,13,.2),rgba(144,0,8,.2));border:1px solid rgba(232,0,13,.2);align-self:flex-start;border-bottom-left-radius:3px;}
+.msg-time{font-size:9px;opacity:.55;margin-top:2px;display:block;}
+.msg-sender{font-size:9px;font-weight:700;opacity:.6;margin-bottom:1px;}
+.msg-system{text-align:center;font-size:10px;color:var(--muted);padding:3px 0;}
+.cw-input-wrap{padding:9px;border-top:1px solid var(--border);display:flex;gap:6px;flex-shrink:0;background:var(--bg2);}
+.cw-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:100px;color:var(--text);
+  padding:7px 13px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .18s;}
+.cw-input:focus{border-color:var(--purple);}
+.cw-send{width:32px;height:32px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--purple),#6d28d9);
+  color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.cw-send:hover{transform:scale(1.1);}
+.chat-login-prompt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:9px;}
+.chat-login-prompt p{font-size:12px;color:var(--text2);line-height:1.6;}
+.chat-unread-dot{display:none;width:7px;height:7px;border-radius:50%;background:var(--ac);flex-shrink:0;}
+.chat-unread-dot.on{display:block;}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);z-index:9999;
+  background:var(--bg2);border:1px solid var(--border2);padding:10px 18px;border-radius:12px;
+  font-size:12px;color:var(--text);box-shadow:0 8px 28px rgba(0,0,0,.7);opacity:0;transition:all .28s;
+  pointer-events:none;white-space:nowrap;max-width:92vw;text-align:center;display:flex;align-items:center;gap:7px;}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1;}
+#toast.ok{border-left:3px solid var(--green);}
+#toast.err{border-left:3px solid var(--red2);}
+#toast.info{border-left:3px solid var(--blue);}
+#toast.warn{border-left:3px solid var(--orange);}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;padding:20px 16px;text-align:center;border-top:1px solid var(--border);
+  color:var(--muted);font-size:11px;background:var(--bg2);}
+.footer-links{display:flex;justify-content:center;gap:14px;margin-bottom:9px;flex-wrap:wrap;}
+.footer-link{color:var(--muted);text-decoration:none;font-size:11px;transition:color .18s;}
+.footer-link:hover{color:var(--ac);}
+
+/* ── ADMIN PANEL ── */
+.adm-topbar{flex-shrink:0;height:52px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg2);border-bottom:1px solid rgba(232,0,13,.1);}
+.adm-topbar-left{display:flex;align-items:center;gap:9px;}
+.adm-back{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:29px;height:29px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.adm-back:hover{border-color:var(--text);color:var(--text);}
+.adm-topbar-title{font-family:'Orbitron',monospace;font-size:11px;font-weight:900;color:var(--ac);letter-spacing:2px;}
+.adm-topbar-right{display:flex;gap:5px;align-items:center;}
+.adm-tabbar{flex-shrink:0;display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.adm-tabbar::-webkit-scrollbar{display:none;}
+.at{flex-shrink:0;padding:10px 16px;font-size:11px;font-weight:600;color:var(--text2);background:none;border:none;
+  border-bottom:2px solid transparent;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;white-space:nowrap;}
+.at.on{color:var(--ac);border-bottom-color:var(--ac);}
+.at:hover{color:var(--text);}
+.adm-scroll{flex:1;overflow-y:auto;}
+.adm-body{padding:16px 13px;max-width:1100px;margin:0 auto;}
+.tp{display:none;}.tp.on{display:block;}
+/* stats */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px;margin-bottom:18px;}
+.sb{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px;position:relative;overflow:hidden;}
+.sb::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sb.cr::before{background:linear-gradient(90deg,var(--ac),transparent);}
+.sb.cg::before{background:linear-gradient(90deg,var(--green),transparent);}
+.sb.co::before{background:linear-gradient(90deg,var(--orange),transparent);}
+.sb.cp::before{background:linear-gradient(90deg,var(--purple),transparent);}
+.sb.cb::before{background:linear-gradient(90deg,var(--blue),transparent);}
+.sb-n{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;margin-bottom:2px;}
+.sb-l{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.cr{color:var(--ac);}.cg{color:var(--green);}.co{color:var(--orange);}.cp{color:var(--purple);}.cb{color:var(--blue);}
+/* admin search */
+.adm-search{position:relative;margin-bottom:12px;}
+.adm-search input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;color:var(--text);
+  padding:8px 12px 8px 34px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .18s;}
+.adm-search input:focus{border-color:var(--ac);}
+.adm-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;}
+/* table */
+.sec-hd2{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:7px;}
+.sec-hd2 h3{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:11px;}
+table{width:100%;border-collapse:collapse;min-width:520px;}
+thead th{background:var(--bg3);padding:9px 11px;text-align:left;font-size:9px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+tbody tr{border-top:1px solid var(--border);transition:background .1s;}
+tbody tr:hover{background:rgba(255,255,255,.015);}
+td{padding:9px 11px;font-size:12px;vertical-align:middle;}
+.td-nm{font-weight:600;max-width:130px;word-break:break-word;}
+.td-pr{font-family:'Orbitron',monospace;font-size:10px;color:var(--ac2);white-space:nowrap;}
+.pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:100px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.pill.av{background:var(--green2);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.pill.sl{background:var(--red3);color:var(--red2);border:1px solid rgba(255,68,68,.2);}
+.act-row{display:flex;gap:3px;flex-wrap:wrap;}
+.ab{padding:4px 8px;border-radius:6px;font-size:10px;font-weight:600;border:1px solid;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .14s;white-space:nowrap;background:transparent;}
+.ab.ed{border-color:var(--border2);color:var(--text2);}.ab.ed:hover{border-color:var(--text);color:var(--text);}
+.ab.tg{border-color:rgba(255,68,68,.3);color:var(--red2);}.ab.tg:hover{background:var(--red3);}
+.ab.ut{border-color:rgba(0,230,118,.3);color:var(--green);}.ab.ut:hover{background:var(--green2);}
+.ab.dl{border-color:rgba(255,68,68,.2);color:#b33;}.ab.dl:hover{background:var(--red3);border-color:var(--red2);}
+.ab.vw{border-color:rgba(68,136,255,.3);color:var(--blue);}.ab.vw:hover{background:rgba(68,136,255,.1);}
+/* bulk */
+.bulk-bar{background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:9px 13px;
+  margin-bottom:12px;display:none;align-items:center;gap:9px;flex-wrap:wrap;}
+.bulk-bar.on{display:flex;}
+/* settings */
+.set-grid{display:grid;gap:13px;}
+.set-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:17px;}
+.set-card h3{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;margin-bottom:14px;}
+.clr-row{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.clr-row label{font-size:11px;color:var(--text2);flex:1;min-width:100px;}
+input[type=color]{width:38px;height:30px;padding:2px;border-radius:6px;border:1px solid var(--border2);cursor:pointer;background:transparent;}
+.clr-hex{font-size:10px;color:var(--text2);font-family:monospace;min-width:56px;}
+.brow{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px;}
+.brow>*{flex:1;min-width:90px;text-align:center;}
+/* charts */
+.chart-area{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:13px;}
+.chart-area h4{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:11px;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:75px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-fill{width:100%;background:linear-gradient(180deg,var(--ac),rgba(232,0,13,.3));border-radius:3px 3px 0 0;min-height:2px;}
+.bar-lbl{font-size:7px;color:var(--muted);text-align:center;white-space:nowrap;}
+.bar-val{font-size:7px;color:var(--ac);font-family:'Orbitron',monospace;}
+/* admin chat */
+.adm-chat-layout{display:grid;grid-template-columns:240px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;height:calc(100vh - 220px);min-height:360px;}
+@media(max-width:680px){.adm-chat-layout{grid-template-columns:1fr;}}
+.adm-chat-list{background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.acl-head{padding:11px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.acl-list{flex:1;overflow-y:auto;}
+.acl-item{padding:10px 11px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .14s;display:flex;align-items:center;gap:8px;}
+.acl-item:hover{background:var(--bg3);}
+.acl-item.on{background:rgba(232,0,13,.07);border-left:2px solid var(--ac);}
+.acl-avatar-sm{width:34px;height:34px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.acl-info{flex:1;min-width:0;}
+.acl-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acl-preview{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.acl-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.acl-time{font-size:9px;color:var(--muted);}
+.acl-unread{width:15px;height:15px;border-radius:50%;background:var(--ac);font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;}
+.adm-chat-main{display:flex;flex-direction:column;background:var(--bg);overflow:hidden;}
+.acm-head{padding:11px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);flex-shrink:0;}
+.acm-msgs{flex:1;overflow-y:auto;padding:11px;display:flex;flex-direction:column;gap:7px;}
+.acm-msgs::-webkit-scrollbar{width:2px;}
+.adm-msg-bubble{max-width:80%;padding:8px 11px;border-radius:12px;font-size:12px;line-height:1.5;}
+.adm-msg-bubble.user-side{background:var(--bg3);border:1px solid var(--border2);align-self:flex-start;border-bottom-left-radius:3px;}
+.adm-msg-bubble.admin-side{background:linear-gradient(135deg,var(--ac),#900008);color:#fff;align-self:flex-end;border-bottom-right-radius:3px;}
+.acm-input-wrap{padding:9px;border-top:1px solid var(--border);display:flex;gap:6px;background:var(--bg2);flex-shrink:0;}
+.acm-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:100px;color:var(--text);
+  padding:7px 13px;font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .18s;}
+.acm-input:focus{border-color:var(--ac);}
+.acm-send{width:32px;height:32px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--ac),#900008);color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.acm-send:hover{transform:scale(1.1);}
+.acm-no-user{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;}
+.chat-badge-tab{display:none;width:15px;height:15px;border-radius:50%;background:var(--ac);font-size:8px;font-weight:700;color:#fff;align-items:center;justify-content:center;margin-left:3px;}
+.chat-badge-tab.on{display:inline-flex;}
+/* adm overlay */
+.adm-ov{display:none;position:absolute;inset:0;z-index:100;background:rgba(0,0,0,.92);
+  backdrop-filter:blur(12px);align-items:flex-start;justify-content:center;padding:13px;overflow-y:auto;}
+.adm-ov.on{display:flex;}
+/* admin list */
+.admin-card{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:13px;display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.admin-card-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--border2);flex-shrink:0;}
+.admin-card-info{flex:1;min-width:0;}
+.admin-card-name{font-weight:700;font-size:14px;}
+.admin-card-email{font-size:10px;color:var(--muted);}
+.admin-card-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;}
+/* dice btn */
+.dice-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:34px;height:34px;
+  border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0;}
+.dice-btn:hover{border-color:var(--orange);color:var(--orange);}
+.input-with-btn{display:flex;gap:5px;align-items:center;}
+.input-with-btn input{flex:1;}
+/* confetti */
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9998;animation:cfAnim 1.5s ease-out forwards;}
+@keyframes cfAnim{0%{opacity:1;transform:translateY(0) rotate(0deg);}100%{opacity:0;transform:translateY(280px) rotate(720deg);}}
+/* rev admin */
+.rev-adm-item{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px;display:flex;justify-content:space-between;align-items:flex-start;gap:9px;margin-bottom:7px;}
+/* responsive */
+@media(max-width:460px){.adm-chat-layout{grid-template-columns:1fr;}#chat-window{width:calc(100vw - 20px);right:10px;}}
+</style>
+</head>
+<body>
+
+<!-- ═══ STORE VIEW ═══ -->
+<div id="view-store" class="view active">
+
+<nav id="store-nav">
+  <a class="nav-brand" href="#" onclick="event.preventDefault();scrollTo(0,0)">
+    <img id="nav-logo" src="" alt="logo">
+    <div class="nav-name" id="nav-name">AE <span class="accent">STORE</span></div>
+  </a>
+  <div class="nav-center">
+    <div class="nav-search">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Cari produk..." oninput="Store.renderGrid()">
+    </div>
+  </div>
+  <div class="nav-acts">
+    <div id="nav-user-area"></div>
+    <button class="nbtn nbtn-cart" onclick="Cart.toggle()" title="Keranjang">
+      🛒<span class="btn-text"> Cart</span>
+      <span class="cart-badge" id="cart-badge"></span>
+    </button>
+    <a id="nav-wa" href="#" target="_blank" class="nbtn nbtn-wa">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <span class="btn-text"> WA</span>
+    </a>
+    <button class="nbtn nbtn-admin" onclick="UI.showLogin()">⚙<span class="btn-text"> Admin</span></button>
+  </div>
+</nav>
+
+<div class="promo-banner" id="promo-banner">
+  🔥 Flash Sale! Dapatkan diskon spesial hari ini
+  <button class="promo-close" onclick="this.parentNode.classList.add('hidden')">✕</button>
+</div>
+
+<div class="mobile-search-bar">
+  <span class="mobile-search-icon">🔍</span>
+  <input type="text" id="search-input-m" placeholder="Cari produk..." oninput="Store.syncSearch(this)">
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner" id="hero-banner-wrap"></div>
+
+<!-- Hero Stats -->
+<section class="hero">
+  <div class="hero-badge">✦ Trusted Game Account Store</div>
+  <h1>Jual Beli Akun<br><span class="ac" id="hero-accent">Game Premium</span></h1>
+  <p class="hero-sub" id="hero-sub">Akun game berkualitas, harga terjangkau, proses cepat & aman.</p>
+  <div class="hero-stats">
+    <div class="hst"><div class="hst-n" id="st-total">0</div><div class="hst-l">Produk</div></div>
+    <div class="hst-sep"></div>
+    <div class="hst"><div class="hst-n" id="st-avail">0</div><div class="hst-l">Tersedia</div></div>
+    <div class="hst-sep"></div>
+    <div class="hst"><div class="hst-n" id="st-sold">0</div><div class="hst-l">Terjual</div></div>
+    <div class="hst-sep"></div>
+    <div class="hst"><div class="hst-n" id="st-revs">0</div><div class="hst-l">Ulasan</div></div>
+  </div>
+</section>
+
+<div class="controls"><div class="controls-inner" id="controls-bar"></div></div>
+
+<section class="shop">
+  <div class="sec-hdr">
+    <div class="sec-lbl">Produk</div>
+    <div class="sec-count" id="sec-count"></div>
+  </div>
+  <div id="grid"></div>
+</section>
+
+<footer>
+  <div class="footer-links">
+    <a href="#" class="footer-link" onclick="UI.showLogin()">Admin Panel</a>
+    <a id="footer-wa" href="#" target="_blank" class="footer-link">WhatsApp</a>
+    <a href="#" class="footer-link" onclick="Store.openWishlist()">Wishlist ❤️</a>
+  </div>
+  <p>© 2025 <span style="color:var(--ac)" id="footer-name">AE Store</span> — Toko Akun Game Terpercaya</p>
+</footer>
+
+<!-- Cart -->
+<div class="cart-overlay" id="cart-overlay" onclick="Cart.close()"></div>
+<div id="cart-sidebar">
+  <div class="cart-head"><h3>🛒 KERANJANG</h3><button class="cart-close" onclick="Cart.close()">✕</button></div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot"></div>
+</div>
+
+<!-- Chat FAB -->
+<div id="chat-fab" onclick="ChatWidget.toggle()">💬<div class="chat-fab-dot" id="chat-fab-dot"></div></div>
+<div id="chat-window"></div>
+
+<!-- ─ MODALS ─ -->
+<!-- Admin Login -->
+<div class="ov" id="ov-login">
+  <div class="modal" style="max-width:340px">
+    <button class="mcls" onclick="UI.closeOv('ov-login')">✕</button>
+    <div class="login-hd"><img id="login-logo" src="" alt=""><h2>ADMIN LOGIN</h2><p>Masuk ke panel admin</p></div>
+    <div class="errbox" id="login-err"></div>
+    <div class="fg"><label>Username</label><input type="text" id="inp-adm-user" placeholder="Username admin..." onkeydown="if(event.key==='Enter')Admin.doLogin()"></div>
+    <div class="fg"><label>Password</label><input type="password" id="inp-adm-pass" placeholder="Password..." onkeydown="if(event.key==='Enter')Admin.doLogin()"></div>
+    <button class="btn-main" onclick="Admin.doLogin()">🔓 Masuk</button>
+  </div>
+</div>
+<!-- User Auth -->
+<div class="ov" id="ov-auth">
+  <div class="modal" style="max-width:360px">
+    <button class="mcls" onclick="UI.closeOv('ov-auth')">✕</button>
+    <div class="login-hd"><img id="auth-logo" src="" alt=""><h2>AKUN SAYA</h2><p>Login atau daftar akun</p></div>
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tab-login-btn" onclick="Auth.showTab('login')">🔑 Login</button>
+      <button class="auth-tab" id="tab-reg-btn" onclick="Auth.showTab('register')">📝 Daftar</button>
+    </div>
+    <div id="auth-login-form">
+      <div class="errbox" id="auth-login-err"></div>
+      <div class="fg"><label>Email</label><input type="email" id="auth-email" placeholder="email@kamu.com" onkeydown="if(event.key==='Enter')Auth.doLogin()"></div>
+      <div class="fg"><label>Kata Sandi</label><input type="password" id="auth-pass" placeholder="Password..." onkeydown="if(event.key==='Enter')Auth.doLogin()"></div>
+      <button class="btn-main" onclick="Auth.doLogin()">🔓 Masuk</button>
+    </div>
+    <div id="auth-reg-form" style="display:none">
+      <div class="errbox" id="auth-reg-err"></div>
+      <div class="fg"><label>Nama Akun (unik)</label><input type="text" id="reg-username" placeholder="NamaAkunKamu" maxlength="20"></div>
+      <div class="fg"><label>Email</label><input type="email" id="reg-email" placeholder="email@kamu.com"></div>
+      <div class="fg"><label>Kata Sandi</label><input type="password" id="reg-pass" placeholder="Min 4 karakter"></div>
+      <div class="fg"><label>Konfirmasi Sandi</label><input type="password" id="reg-pass2" placeholder="Ulangi password" onkeydown="if(event.key==='Enter')Auth.doRegister()"></div>
+      <button class="btn-main" onclick="Auth.doRegister()">✅ Daftar</button>
+    </div>
+  </div>
+</div>
+<!-- Review Modal -->
+<div class="ov" id="ov-review">
+  <div class="modal w">
+    <button class="mcls" onclick="UI.closeOv('ov-review')">✕</button>
+    <h2 id="rev-prod-name">Ulasan</h2><p class="msub">Tulis ulasanmu</p>
+    <div class="fg"><label>Nama</label><input type="text" id="rv-name" placeholder="Nama kamu..."></div>
+    <div class="fg"><label>Rating</label><div class="stars" id="star-row"><span onclick="Store.setStar(1)">★</span><span onclick="Store.setStar(2)">★</span><span onclick="Store.setStar(3)">★</span><span onclick="Store.setStar(4)">★</span><span onclick="Store.setStar(5)">★</span></div></div>
+    <div class="fg"><label>Ulasan</label><textarea id="rv-text" placeholder="Ceritakan pengalamanmu..."></textarea></div>
+    <button class="btn-main" onclick="Store.submitReview()">✉️ Kirim</button>
+  </div>
+</div>
+<!-- Wishlist -->
+<div class="ov" id="ov-wishlist">
+  <div class="modal w"><button class="mcls" onclick="UI.closeOv('ov-wishlist')">✕</button>
+    <h2>❤️ WISHLIST</h2><p class="msub">Produk tersimpan</p>
+    <div id="wishlist-content"></div>
+  </div>
+</div>
+<!-- User Profile -->
+<div class="ov" id="ov-profile">
+  <div class="modal" style="max-width:360px"><button class="mcls" onclick="UI.closeOv('ov-profile')">✕</button>
+    <h2>👤 PROFIL SAYA</h2><p class="msub">Update info akun</p>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="prof-circle" onclick="document.getElementById('prof-file').click()"><img id="prof-preview" src="" alt=""></div>
+      <div><p style="font-size:11px;color:var(--text2)">Klik untuk ganti foto profil</p></div>
+    </div>
+    <input type="file" id="prof-file" accept="image/*" style="display:none" onchange="Auth.uploadProfPic(this)">
+    <div class="errbox" id="prof-err"></div>
+    <div class="okbox" id="prof-ok"></div>
+    <div class="fg"><label>Username Baru</label><input type="text" id="prof-username" placeholder="Username..."></div>
+    <div class="fg"><label>Password Baru (kosongkan jika tidak ganti)</label><input type="password" id="prof-newpass" placeholder="Password baru..."></div>
+    <div class="fg"><label>Konfirmasi Password</label><input type="password" id="prof-cfpass" placeholder="Ulangi..."></div>
+    <button class="btn-main" onclick="Auth.saveProfile()">💾 Simpan</button>
+  </div>
+</div>
+</div><!-- /view-store -->
+
+<!-- ═══ PRODUCT DETAIL VIEW ═══ -->
+<div id="view-product" class="view">
+  <div class="pd-wrap">
+    <div style="padding-top:0">
+      <a class="pd-back" onclick="Nav.backToStore()">← Kembali ke Toko</a>
+    </div>
+    <div class="pd-grid" id="pd-grid"></div>
+    <div class="pd-reviews" id="pd-reviews"></div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN VIEW ═══ -->
+<div id="view-admin">
+  <div class="adm-topbar">
+    <div class="adm-topbar-left">
+      <button class="adm-back" onclick="Admin.logout()">←</button>
+      <div class="adm-topbar-title" id="adm-title-bar">⚙ ADMIN</div>
+    </div>
+    <div class="adm-topbar-right" id="adm-top-right"></div>
+  </div>
+  <div class="adm-tabbar" id="adm-tabbar"></div>
+  <div class="adm-scroll"><div class="adm-body" id="adm-body-wrap"></div></div>
+  <!-- Product Form Overlay -->
+  <div class="adm-ov" id="adm-ov-prod">
+    <div class="modal w" style="margin:auto">
+      <button class="mcls" onclick="UI.closeAdmOv('adm-ov-prod')">✕</button>
+      <h2 id="pf-title">Tambah Produk</h2><p class="msub">Isi detail produk</p>
+      <div class="fg">
+        <label>Cover Image (thumbnail utama — rasio 16:9, ukuran ideal 1280×720px)</label>
+        <div class="cover-preview" id="pf-cover-prev"><span style="color:var(--muted);font-size:12px">Belum ada cover</span></div>
+        <div class="img-drop" onclick="document.getElementById('pf-cover-file').click()">
+          <p>📸 Upload Cover (16:9 | 1280×720px direkomendasikan)</p>
+        </div>
+        <input type="file" id="pf-cover-file" accept="image/*" style="display:none" onchange="PF.onCoverImg(this)">
+        <div style="display:flex;gap:5px;margin-top:5px">
+          <input type="text" id="pf-cover-url" placeholder="Atau paste URL cover..." style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:7px 10px;font-size:12px;outline:none">
+          <button class="btn-sec" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="PF.addCoverUrl()">Set</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label>Gambar Galeri (rasio 1:1, ukuran ideal 800×800px — bisa banyak)</label>
+        <div class="img-thumbs-wrap" id="pf-thumbs"></div>
+        <div class="img-drop" onclick="document.getElementById('pf-file').click()"><p>📷 Upload Galeri (1:1 | 800×800px — bisa pilih banyak)</p></div>
+        <input type="file" id="pf-file" accept="image/*" multiple style="display:none" onchange="PF.onMultiImg(this)">
+        <div style="display:flex;gap:5px;margin-top:5px">
+          <input type="text" id="pf-url" placeholder="Paste URL gambar galeri..." style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:7px 10px;font-size:12px;outline:none" onkeydown="if(event.key==='Enter'){PF.addUrlImg();event.preventDefault()}">
+          <button class="btn-sec" style="flex-shrink:0;padding:7px 10px;font-size:11px" onclick="PF.addUrlImg()">+ URL</button>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Nama Produk *</label><input type="text" id="pf-name" placeholder="Akun ML Mythic..."></div>
+        <div class="fg"><label>Game / Kategori *</label><input type="text" id="pf-game" placeholder="Mobile Legends"></div>
+      </div>
+      <div class="fg"><label>Deskripsi</label><textarea id="pf-desc" placeholder="Detail produk, fitur, kelebihan..."></textarea></div>
+      <div class="fg"><label>Tag / Fitur (pisah koma)</label><input type="text" id="pf-tags" placeholder="Hero 120, Rank Mythic, Skin Epic..."></div>
+      <div class="r3">
+        <div class="fg"><label>Harga *</label><input type="text" id="pf-price" placeholder="Rp 150.000"></div>
+        <div class="fg"><label>Harga Coret</label><input type="text" id="pf-price-old" placeholder="Rp 200.000"></div>
+        <div class="fg"><label>Stok (0=∞)</label><input type="number" id="pf-stock" min="0" placeholder="1"></div>
+      </div>
+      <div class="fg"><label>Badge</label>
+        <select id="pf-badge">
+          <option value="">Tidak Ada</option>
+          <option value="new">NEW</option>
+          <option value="pop">HOT</option>
+          <option value="sale">SALE</option>
+        </select>
+      </div>
+      <button class="btn-main" onclick="PF.save()">✅ Simpan Produk</button>
+    </div>
+  </div>
+  <!-- Admin Account Form Overlay (owner only) -->
+  <div class="adm-ov" id="adm-ov-admin">
+    <div class="modal" style="margin:auto">
+      <button class="mcls" onclick="UI.closeAdmOv('adm-ov-admin')">✕</button>
+      <h2 id="aaf-title">Buat Akun Admin</h2><p class="msub">Isi detail akun admin baru</p>
+      <div style="display:flex;gap:13px;align-items:center;margin-bottom:13px">
+        <div class="prof-circle" onclick="document.getElementById('aaf-pic').click()"><img id="aaf-preview" src="" alt=""></div>
+        <div><p style="font-size:11px;color:var(--text2)">Foto profil admin (opsional)</p></div>
+      </div>
+      <input type="file" id="aaf-pic" accept="image/*" style="display:none" onchange="OwnerPanel.onAdminPic(this)">
+      <div class="errbox" id="aaf-err"></div>
+      <div class="fg"><label>Username</label>
+        <div class="input-with-btn">
+          <input type="text" id="aaf-username" placeholder="adminstore1">
+          <button class="dice-btn" onclick="OwnerPanel.randUsername()" title="Username acak">🎲</button>
+        </div>
+      </div>
+      <div class="fg"><label>Password</label>
+        <div class="input-with-btn">
+          <input type="password" id="aaf-pass" placeholder="Password...">
+          <button class="dice-btn" onclick="OwnerPanel.randPass()" title="Password acak">🎲</button>
+        </div>
+      </div>
+      <div class="fg"><label>Durasi Akun</label>
+        <select id="aaf-dur" onchange="OwnerPanel.onDurChange()">
+          <option value="1d">1 Hari</option>
+          <option value="3d">3 Hari</option>
+          <option value="7d">7 Hari</option>
+          <option value="1y">1 Tahun</option>
+          <option value="perm">Permanent ♾</option>
+          <option value="custom">Custom...</option>
+        </select>
+      </div>
+      <div class="fg" id="aaf-custom-dur" style="display:none">
+        <label>Durasi Custom (dalam hari)</label>
+        <input type="number" id="aaf-custom-days" placeholder="Contoh: 30" min="1">
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:11px;font-size:11px;color:var(--text2);">
+        <b style="color:var(--orange)">ℹ️ Izin Admin:</b> Add Produk, Lihat Ulasan, Balas Chat. Tidak bisa akses Pengaturan, Akun Admin, atau Data Sensitif.
+      </div>
+      <button class="btn-main" onclick="OwnerPanel.saveAdmin()">✅ Buat Akun Admin</button>
+    </div>
+  </div>
+</div><!-- /view-admin -->
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ══════════ CONSTANTS & DB ══════════ */
+const KEY='aestore_v8';
+const SVG0="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e8000d'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='white'%3EAE%3C/text%3E%3C/svg%3E";
+const OWNER_ID='owner_aetherless';
+const DEFAULTS={
+  storeName:'AE Store',tagline:'Akun game berkualitas, harga terjangkau, proses cepat & aman.',
+  wa:'6288975476856',waMsg:'Halo admin, saya mau tanya soal akun game',
+  logo:SVG0,password:'ae2025',
+  clrAc:'#e8000d',clrBg:'#070707',clrCd:'#0c0c0c',
+  promoText:'🔥 Flash Sale! Dapatkan diskon spesial hari ini',promoOn:true,
+  bannerImages:[]
+};
+
+let DB=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));return d||{};}catch(e){return{};}})();
+function ensureDB(){
+  if(!DB.products)  DB.products=[];
+  if(!DB.reviews)   DB.reviews=[];
+  if(!DB.settings)  DB.settings={};
+  if(!DB.cart)      DB.cart=[];
+  if(!DB.wishlist)  DB.wishlist=[];
+  if(!DB.users)     DB.users=[];
+  if(!DB.admins)    DB.admins=[]; // [{id,username,passHash,photo,createdAt,expiry,permanent}]
+  if(!DB.chats)     DB.chats={}; // {targetId: [{id,from,fromName,text,ts}]} targetId=admin/owner id
+  if(!DB.chatMeta)  DB.chatMeta={}; // {key: {unreadAdmin,unreadUser,lastTs}}
+  Object.keys(DEFAULTS).forEach(k=>{if(DB.settings[k]==null)DB.settings[k]=DEFAULTS[k];});
+}
+ensureDB();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('Storage penuh!','err');}}
+
+/* ══════════ SESSION ══════════ */
+let SESSION=null; // {id,username,email,role:'owner'|'admin'|'user',photo,adminData?}
+try{SESSION=JSON.parse(sessionStorage.getItem('aes_sess'));}catch(e){}
+function saveSession(u){SESSION=u;sessionStorage.setItem('aes_sess',u?JSON.stringify(u):'');}
+
+/* ══════════ UTILS ══════════ */
+function q(id){return document.getElementById(id);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function gv(id){const e=q(id);return e?e.value:'';}
+function sv(id,v){const e=q(id);if(e)e.value=(v==null?'':v);}
+function st(id,v){const e=q(id);if(e)e.textContent=(v==null?'':v);}
+function fdate(ts){return new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+function ftime(ts){const d=new Date(ts);return d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
+function fdt(ts){const d=new Date(ts);const t=new Date();return d.toDateString()===t.toDateString()?ftime(ts):new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+ftime(ts);}
+function toN(s){return parseInt((s||'').replace(/\D/g,''))||0;}
+function hashPass(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h)+s.charCodeAt(i);return h.toString(36);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function randStr(len,chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'){
+  let r='';for(let i=0;i<len;i++)r+=chars[Math.floor(Math.random()*chars.length)];return r;
+}
+function avatarInitial(n){return(n||'?').charAt(0).toUpperCase();}
+function gicon(g){
+  if(!g)return'🎮';const l=g.toLowerCase();
+  if(l.includes('mobile legend')||l.match(/\bml\b/))return'⚔️';
+  if(l.includes('pubg'))return'🔫';if(l.includes('free fire')||l.match(/\bff\b/))return'🔥';
+  if(l.includes('genshin'))return'🌸';if(l.includes('valorant'))return'🎯';
+  if(l.includes('cod'))return'💥';if(l.includes('roblox'))return'🧱';
+  if(l.includes('honkai'))return'⚡';if(l.includes('minecraft'))return'⛏️';
+  if(l.includes('apex'))return'🏆';if(l.includes('fortnite'))return'🌀';
+  return'🎮';
+}
+function animCount(id,n){const el=q(id);if(!el)return;let c=0;const s=Math.ceil(n/28);const iv=setInterval(()=>{c=Math.min(c+s,n);el.textContent=c;if(c>=n)clearInterval(iv);},30);}
+
+let _tt=null;
+function toast(msg,type='ok'){
+  const el=q('toast');if(!el)return;
+  const icons={ok:'✅',err:'❌',info:'ℹ️',warn:'⚠️'};
+  el.innerHTML=`<span>${icons[type]||''}</span><span>${msg}</span>`;
+  el.className='on '+type;clearTimeout(_tt);_tt=setTimeout(()=>el.className='',3200);
+}
+
+/* ══════════ EXPIRY ══════════ */
+function calcExpiry(durVal,customDays){
+  if(durVal==='perm')return null; // null = permanent
+  if(durVal==='custom')return Date.now()+(parseInt(customDays)||1)*86400000;
+  const map={'1d':1,'3d':3,'7d':7,'1y':365};
+  return Date.now()+(map[durVal]||1)*86400000;
+}
+function isExpired(admin){if(!admin.expiry)return false;return Date.now()>admin.expiry;}
+function expiryLabel(admin){
+  if(!admin.expiry)return '<span class="exp-tag exp-perm">♾ Permanent</span>';
+  if(isExpired(admin))return '<span class="exp-tag exp-expired">⏰ EXPIRED</span>';
+  const days=Math.ceil((admin.expiry-Date.now())/86400000);
+  if(days<=1)return`<span class="exp-tag exp-warn">< 1 hari lagi</span>`;
+  if(days<=3)return`<span class="exp-tag exp-warn">${days} hari lagi</span>`;
+  return`<span class="exp-tag exp-ok">${days} hari lagi</span>`;
+}
+
+/* ══════════ UI ══════════ */
+const UI={
+  openOv(id){const e=q(id);if(e)e.classList.add('on');},
+  closeOv(id){const e=q(id);if(e)e.classList.remove('on');},
+  openAdmOv(id){const e=q(id);if(e)e.classList.add('on');},
+  closeAdmOv(id){const e=q(id);if(e)e.classList.remove('on');},
+  showLogin(){
+    q('login-err').style.display='none';
+    sv('inp-adm-user','');sv('inp-adm-pass','');
+    this.openOv('ov-login');
+    setTimeout(()=>{const e=q('inp-adm-user');if(e)e.focus();},150);
+  },
+  showStore(){
+    ['view-store','view-product'].forEach(id=>{const e=q(id);if(e)e.style.display='';});
+    q('view-store').classList.add('active');
+    q('view-product').classList.remove('active');
+    q('view-admin').classList.remove('active');
+  },
+  showProduct(){
+    q('view-store').classList.remove('active');
+    q('view-product').classList.add('active');
+    q('view-admin').classList.remove('active');
+    window.scrollTo(0,0);
+  },
+  showAdmin(){
+    q('view-store').classList.remove('active');
+    q('view-product').classList.remove('active');
+    q('view-admin').classList.add('active');
+  }
+};
+document.querySelectorAll('.ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on');}));
+document.querySelectorAll('.adm-ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on');}));
+
+/* ══════════ NAVIGATION ══════════ */
+const Nav={
+  backToStore(){UI.showStore();Store.renderGrid();}
+};
+
+/* ══════════ APPLY SETTINGS ══════════ */
+function applySettings(){
+  const s=DB.settings;
+  const logo=s.logo||SVG0;
+  ['nav-logo','login-logo','set-logo-img','auth-logo'].forEach(id=>{const e=q(id);if(e)e.src=logo;});
+  const sn=s.storeName||'AE Store';
+  document.title=sn+' — Toko Akun Game';
+  const nn=q('nav-name');if(nn)nn.innerHTML=esc(sn).replace(/(\w+)\s*$/,'<span class="accent">$1</span>');
+  st('footer-name',sn);
+  const hs=q('hero-sub');if(hs)hs.textContent=s.tagline||'';
+  const waUrl=`https://wa.me/${s.wa||''}?text=${encodeURIComponent(s.waMsg||'')}`;
+  ['nav-wa','footer-wa'].forEach(id=>{const e=q(id);if(e)e.href=waUrl;});
+  const pb=q('promo-banner');
+  if(pb){
+    const tn=pb.childNodes[0];if(tn)tn.textContent=s.promoText||'';
+    if(s.promoOn===false)pb.classList.add('hidden');else pb.classList.remove('hidden');
+  }
+  const root=document.documentElement;
+  root.style.setProperty('--ac',s.clrAc||'#e8000d');
+  root.style.setProperty('--ac2',s.clrAc||'#ff4040');
+  root.style.setProperty('--ac3',hexRgba(s.clrAc||'#e8000d',.13));
+  root.style.setProperty('--bg',s.clrBg||'#070707');
+  root.style.setProperty('--card',s.clrCd||'#0c0c0c');
+  // banner
+  BannerSlider.init();
+  // settings form
+  if(q('set-name'))sv('set-name',s.storeName);
+  if(q('set-tagline'))sv('set-tagline',s.tagline);
+  if(q('set-wa'))sv('set-wa',s.wa);
+  if(q('set-wa-msg'))sv('set-wa-msg',s.waMsg);
+  if(q('set-promo'))sv('set-promo',s.promoText||'');
+  const pc=q('set-promo-on');if(pc)pc.checked=s.promoOn!==false;
+  if(q('c-ac')){sv('c-ac',s.clrAc||'#e8000d');st('c-ac-h',s.clrAc||'#e8000d');}
+  if(q('c-bg')){sv('c-bg',s.clrBg||'#070707');st('c-bg-h',s.clrBg||'#070707');}
+  if(q('c-cd')){sv('c-cd',s.clrCd||'#0c0c0c');st('c-cd-h',s.clrCd||'#0c0c0c');}
+}
+function hexRgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+
+/* ══════════ BANNER SLIDER ══════════ */
+let bannerIdx=0,bannerTimer=null;
+const BannerSlider={
+  init(){
+    const wrap=q('hero-banner-wrap');if(!wrap)return;
+    const imgs=(DB.settings.bannerImages||[]).filter(Boolean);
+    if(!imgs.length){
+      wrap.innerHTML=`<div class="hb-empty-state"><span style="font-size:28px;opacity:.12">🖼</span><p style="font-size:10px;opacity:.25;letter-spacing:2px;text-transform:uppercase">Banner belum diupload</p></div>`;
+      return;
+    }
+    bannerIdx=0;clearInterval(bannerTimer);
+    wrap.innerHTML=`<div class="hb-outer">
+      <div class="hb-chrome">
+        <div class="hb-chrome-dots"><div class="hb-chrome-dot r"></div><div class="hb-chrome-dot y"></div><div class="hb-chrome-dot g"></div></div>
+        <div class="hb-chrome-title">AE STORE — GAME ACCOUNT</div>
+        <div class="hb-chrome-bar"><span></span><span></span><span></span></div>
+      </div>
+      <div class="hb-slider">
+        <div class="hb-track" id="hb-track">${imgs.map(src=>`<div class="hb-slide"><img src="${esc(src)}" loading="lazy" onerror="this.parentNode.innerHTML='<div class=hb-slide-empty><span class=hb-empty-icon>🖼</span><p>Gambar tidak tersedia</p></div>'"></div>`).join('')}</div>
+        <div class="hb-overlay"></div>
+        <div class="hb-scanlines"></div>
+        <div class="hb-glow-line"></div>
+        ${imgs.length>1?`<button class="hb-arrow l" onclick="BannerSlider.go(-1)">&#8249;</button><button class="hb-arrow r" onclick="BannerSlider.go(1)">&#8250;</button>
+        <div class="hb-dots">${imgs.map((_,i)=>`<div class="hbd${i===0?' on':''}" onclick="BannerSlider.goTo(${i})"></div>`).join('')}</div>`:''}
+      </div>
+      <div class="hb-chrome-bottom"><span></span><span class="mid"></span><span></span></div>
+    </div>`;
+    if(imgs.length>1)bannerTimer=setInterval(()=>this.go(1),2000);
+  },
+  go(d){const imgs=(DB.settings.bannerImages||[]).filter(Boolean);if(!imgs.length)return;bannerIdx=(bannerIdx+d+imgs.length)%imgs.length;this.apply();},
+  goTo(i){bannerIdx=i;this.apply();clearInterval(bannerTimer);bannerTimer=setInterval(()=>this.go(1),2000);},
+  apply(){
+    const t=q('hb-track');if(t)t.style.transform=`translateX(-${bannerIdx*100}%)`;
+    document.querySelectorAll('.hbd').forEach((d,i)=>d.classList.toggle('on',i===bannerIdx));
+  }
+};
+
+/* ══════════ STATS ══════════ */
+function updateStats(){
+  const total=DB.products.length,sold=DB.products.filter(p=>p.sold).length,avail=total-sold,revs=DB.reviews.length;
+  animCount('st-total',total);animCount('a-total',total);
+  animCount('st-avail',avail);animCount('a-avail',avail);
+  animCount('st-sold',sold);animCount('a-sold',sold);
+  animCount('st-revs',revs);animCount('a-revs',revs);
+  animCount('a-views',DB.products.reduce((s,p)=>s+(p.views||0),0));
+  Cart.updateBadge();
+}
+
+/* ══════════ CONTROLS ══════════ */
+let curFilter='all';
+function buildControls(){
+  const games=[...new Set(DB.products.map(p=>p.game).filter(Boolean))];
+  const cs=gv('sort-dd')||'newest';
+  const w=q('controls-bar');if(!w)return;
+  let h=`<button class="fp ${curFilter==='all'?'on':''}" onclick="Store.setFilter('all',this)">Semua (${DB.products.length})</button>`;
+  h+=`<button class="fp ${curFilter==='avail'?'on':''}" onclick="Store.setFilter('avail',this)">Tersedia (${DB.products.filter(p=>!p.sold).length})</button>`;
+  if(games.length)h+=`<div class="ctrl-divider"></div>`;
+  games.forEach(g=>{
+    const cnt=DB.products.filter(p=>p.game===g).length;
+    h+=`<button class="fp ${curFilter===g?'on':''}" onclick="Store.setFilter(${JSON.stringify(g)},this)">${esc(g)} (${cnt})</button>`;
+  });
+  h+=`<select class="sort-dd" id="sort-dd" onchange="Store.renderGrid()"><option value="newest" ${cs==='newest'?'selected':''}>Terbaru</option><option value="popular" ${cs==='popular'?'selected':''}>Populer</option><option value="price-asc" ${cs==='price-asc'?'selected':''}>Harga ↑</option><option value="price-desc" ${cs==='price-desc'?'selected':''}>Harga ↓</option><option value="rating" ${cs==='rating'?'selected':''}>Rating</option></select>`;
+  w.innerHTML=h;
+}
+function sorted(arr){
+  const m=gv('sort-dd')||'newest';const a=[...arr];
+  if(m==='newest')a.sort((x,y)=>y.id-x.id);
+  if(m==='popular')a.sort((x,y)=>(y.views||0)-(x.views||0));
+  if(m==='price-asc')a.sort((x,y)=>toN(x.price)-toN(y.price));
+  if(m==='price-desc')a.sort((x,y)=>toN(y.price)-toN(x.price));
+  if(m==='rating'){a.sort((x,y)=>{
+    const rx=DB.reviews.filter(r=>r.pid===x.id),ry=DB.reviews.filter(r=>r.pid===y.id);
+    const ax=rx.length?rx.reduce((s,r)=>s+r.stars,0)/rx.length:0;
+    const ay=ry.length?ry.reduce((s,r)=>s+r.stars,0)/ry.length:0;
+    return ay-ax;
+  });}
+  return a;
+}
+
+/* ══════════ STORE ══════════ */
+let revPid=null,starVal=0;
+const Store={
+  setFilter(cat,btn){
+    curFilter=cat;
+    document.querySelectorAll('.fp').forEach(b=>b.classList.remove('on'));
+    if(btn)btn.classList.add('on');
+    this.renderGrid();
+  },
+  syncSearch(inp){const m=q('search-input');if(m)m.value=inp.value;this.renderGrid();},
+  renderGrid(){
+    const grid=q('grid');if(!grid)return;
+    const sq=(gv('search-input')||gv('search-input-m')||'').toLowerCase().trim();
+    let list=DB.products;
+    if(curFilter==='avail')list=list.filter(p=>!p.sold);
+    else if(curFilter!=='all')list=list.filter(p=>p.game===curFilter);
+    if(sq)list=list.filter(p=>(p.name||'').toLowerCase().includes(sq)||(p.game||'').toLowerCase().includes(sq)||(p.desc||'').toLowerCase().includes(sq)||(p.tags||'').toLowerCase().includes(sq));
+    list=sorted(list);
+    const cnt=q('sec-count');if(cnt)cnt.textContent=`${list.length} produk`;
+    if(!list.length){
+      const msg=sq?'Tidak ditemukan.':'Admin belum menambahkan produk.';
+      grid.innerHTML=`<div class="empty-state"><div class="empty-icon">🎮</div><h3>${sq?'Tidak Ditemukan':'Belum Ada Produk'}</h3><p>${msg}</p></div>`;
+      return;
+    }
+    grid.innerHTML=list.map((p,i)=>this.makeCard(p,i)).join('');
+  },
+  makeCard(p,i){
+    const wa=DB.settings.wa||'';
+    const msg=encodeURIComponent(`Halo admin, saya mau beli ${p.name} (${p.price})`);
+    const revs=DB.reviews.filter(r=>r.pid===p.id);
+    const avg=revs.length?(revs.reduce((a,r)=>a+r.stars,0)/revs.length).toFixed(1):null;
+    const rat=avg?`<span class="pmeta-rat">${avg} (${revs.length})</span>`:`<span style="color:var(--muted)">Belum ada ulasan</span>`;
+    const inWish=DB.wishlist.includes(p.id);
+    const tags=(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+    // Cover img
+    const coverSrc=p.cover||(p.images&&p.images[0])||'';
+    const coverHtml=coverSrc?`<img src="${esc(coverSrc)}" loading="lazy" onerror="this.style.display='none'">`:`<div class="p-cover-ph">${gicon(p.game)}</div>`;
+    const btag=p.badge==='new'?`<div class="p-tag new">NEW</div>`:p.badge==='pop'?`<div class="p-tag pop">HOT</div>`:p.badge==='sale'?`<div class="p-tag sale">SALE</div>`:'';
+    const soldOv=p.sold?`<div class="p-sold-ov">SOLD OUT</div>`:'';
+    let stockBar='';
+    if(p.stock&&!p.sold){
+      const pct=Math.min(100,Math.round((p.stock/10)*100));
+      const txt=p.stock<=3?`⚠️ Stok ${p.stock}!`:`Stok: ${p.stock}`;
+      stockBar=`<div class="pstock"><div class="pstock-bar"><div class="pstock-fill" style="width:${pct}%"></div></div><div class="pstock-txt">${txt}</div></div>`;
+    }
+    const tagsHtml=tags.length?`<div class="feat-tags">${tags.slice(0,3).map(t=>`<span class="feat-tag">${esc(t)}</span>`).join('')}</div>`:'';
+    const btnBeli=p.sold?`<button class="btn-beli" disabled>Terjual</button>`:`<a href="https://wa.me/${wa}?text=${msg}" target="_blank" class="btn-beli" onclick="Store.incView(${p.id})">Beli</a>`;
+    return`<div class="pcard${p.sold?' is-sold':''}${inWish?' wishlist-active':''}" id="pc-${p.id}" style="animation-delay:${(i%8)*.04}s" onclick="Store.openProduct(${p.id})">
+      <div class="p-cover">${coverHtml}<div class="p-gm">${esc(p.game||'Game')}</div>${btag}${soldOv}<button class="btn-wish${inWish?' on':''}" onclick="Store.toggleWish(${p.id},event)">♥</button></div>
+      <div class="pbody">
+        <div class="pmeta"><span>${p.views||0} views</span>${rat}</div>
+        <div class="ptitle">${esc(p.name)}</div>
+        ${tagsHtml}
+        <div class="pdesc">${esc(p.desc||'Klik untuk detail lengkap.')}</div>
+        ${stockBar}
+        <div class="pfoot">
+          <div class="pprice-wrap">${p.priceOld?`<div class="pprice-old">${esc(p.priceOld)}</div>`:''}<div class="pprice">${esc(p.price)}</div></div>
+          <div class="pbtns" onclick="event.stopPropagation()">
+            ${!p.sold?`<button class="btn-sm" onclick="Cart.add(${p.id})">🛒</button>`:''}
+            <button class="btn-sm" onclick="Store.openRevModal(${p.id})">Ulasan</button>
+            ${btnBeli}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  },
+  openProduct(pid){
+    const p=DB.products.find(x=>x.id===pid);if(!p)return;
+    this.incView(pid);
+    this.renderProductDetail(p);
+    UI.showProduct();
+  },
+  renderProductDetail(p){
+    const wa=DB.settings.wa||'';
+    const msg=encodeURIComponent(`Halo admin, saya mau beli ${p.name} (${p.price})`);
+    const revs=DB.reviews.filter(r=>r.pid===p.id);
+    const avg=revs.length?(revs.reduce((a,r)=>a+r.stars,0)/revs.length).toFixed(1):'N/A';
+    const tags=(p.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+    const imgs=p.images||[];
+    // slider
+    let slHtml='';
+    if(imgs.length){
+      slHtml=`<div class="pd-sl-track-wrap"><div class="pd-sl-track" id="pdsl-track">
+        ${imgs.map(src=>`<div class="pd-sl-slide"><img src="${esc(src)}" onerror="this.style.display='none'"></div>`).join('')}
+      </div>
+      ${imgs.length>1?`<button class="pd-sl-arrow l" onclick="PDSlider.go(-1)">&#8249;</button><button class="pd-sl-arrow r" onclick="PDSlider.go(1)">&#8250;</button>
+      <div class="pd-sl-dots">${imgs.map((_,i)=>`<div class="sd${i===0?' on':''}" onclick="PDSlider.goTo(${i})"></div>`).join('')}</div>`:''}
+      </div>
+      ${imgs.length>1?`<div class="pd-sl-thumb">${imgs.map((src,i)=>`<div class="pd-sl-thumb-item${i===0?' on':''}" onclick="PDSlider.goTo(${i})"><img src="${esc(src)}" onerror="this.style.display='none'"></div>`).join('')}</div>`:''}`;
+    }else{slHtml=`<div class="pd-sl-track-wrap"><div class="pd-sl-ph">${gicon(p.game)}</div></div>`;}
+    const chatBtn=SESSION&&SESSION.role==='user'
+      ?`<button class="pd-btn-chat" onclick="Store.pdChatProduct(${p.id})">Chat Admin</button>`
+      :`<button class="pd-btn-chat" onclick="Auth.openModal()">Chat (Login)</button>`;
+    const wasvg=`<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+    const buyBtn=p.sold
+      ?`<button class="pd-btn-buy" disabled>Produk Sudah Terjual</button>`
+      :`<a href="https://wa.me/${wa}?text=${msg}" target="_blank" class="pd-btn-buy" onclick="Store.incView(${p.id})">${wasvg} Beli via WhatsApp</a>`;
+    const inWish=DB.wishlist.includes(p.id);
+    const soldBadge=p.sold
+      ?`<span class="pd-stat" style="color:var(--red2);font-weight:600">Terjual</span>`
+      :`<span class="pd-stat" style="color:var(--green);font-weight:600">Tersedia</span>`;
+    q('pd-grid').innerHTML=`
+      <div class="pd-sl-wrap">${slHtml}</div>
+      <div class="pd-info">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <div class="pd-badge">${esc(p.game||'Game')}</div>
+          ${soldBadge}
+        </div>
+        <div class="pd-title">${esc(p.name)}</div>
+        ${tags.length?`<div class="pd-tags">${tags.map(t=>`<span class="pd-tag">${esc(t)}</span>`).join('')}</div>`:''}
+        <div class="pd-desc">${esc(p.desc||'Tidak ada deskripsi.')}</div>
+        <div>
+          ${p.priceOld?`<div class="pd-price-old">${esc(p.priceOld)}</div>`:''}
+          <div class="pd-price">${esc(p.price)}</div>
+        </div>
+        <div class="pd-stats-row">
+          <span class="pd-stat">${p.views||0} views</span>
+          <span class="pd-stat" style="color:var(--muted)">·</span>
+          <span class="pd-stat">${avg} / 5.0 (${revs.length} ulasan)</span>
+        </div>
+        ${p.stock&&!p.sold?`<div class="pstock"><div class="pstock-bar"><div class="pstock-fill" style="width:${Math.min(100,p.stock*10)}%"></div></div><div class="pstock-txt">Stok: ${p.stock}</div></div>`:''}
+        <div class="pd-actions">
+          ${buyBtn}
+          <div class="pd-btn-row">
+            ${chatBtn}
+            ${!p.sold?`<button class="pd-btn-cart" onclick="Cart.add(${p.id});event.stopPropagation()">+ Keranjang</button>`:''}
+            <button class="pd-btn-wish" onclick="Store.toggleWish(${p.id},null);Store.openProduct(${p.id})">${inWish?'Tersimpan':'Simpan'}</button>
+            <button class="pd-btn-share" onclick="Store.shareProduct(${p.id})">Bagikan</button>
+          </div>
+        </div>
+        <div class="tip-box">
+          <h4>INFO UKURAN GAMBAR</h4>
+          <ul>
+            <li><b>Cover:</b> 16:9 — 1280×720px atau 1920×1080px</li>
+            <li><b>Galeri:</b> 1:1 (kotak) — 800×800px atau 1000×1000px</li>
+            <li><b>Format:</b> JPG / PNG / WebP, maks 2MB</li>
+          </ul>
+        </div>
+      </div>`;
+    PDSlider.idx=0;
+    // reviews
+    this.renderPDReviews(p.id);
+  },
+  pdChatProduct(pid){
+    const p=DB.products.find(x=>x.id===pid);if(!p)return;
+    const autoMsg=`Min Saya Mau Beli ${p.name}`;
+    ChatWidget.openWithMsg(autoMsg);
+  },
+  shareProduct(pid){
+    const p=DB.products.find(x=>x.id===pid);if(!p)return;
+    const text=`${p.name}\n${p.price}\n\nCek di ${DB.settings.storeName||'AE Store'}`;
+    if(navigator.share){
+      navigator.share({title:p.name,text,url:window.location.href}).catch(()=>{});
+    }else{
+      navigator.clipboard.writeText(`${p.name} - ${p.price}\n${window.location.href}`).then(()=>{
+        toast('Link disalin ke clipboard!','ok');
+      }).catch(()=>{
+        toast('Salin URL dari address bar browser','info');
+      });
+    }
+  },
+  renderPDReviews(pid){
+    const wrap=q('pd-reviews');if(!wrap)return;
+    const revs=DB.reviews.filter(r=>r.pid===pid).sort((a,b)=>b.ts-a.ts);
+    const avg=revs.length?(revs.reduce((a,r)=>a+r.stars,0)/revs.length):0;
+    let html=`<div class="pd-sec-title">Ulasan Pembeli</div>`;
+    if(revs.length){
+      html+=`<div class="rev-avg-bar"><div class="rev-avg-num">${avg.toFixed(1)}</div><div><div style="font-size:18px;color:var(--orange)">${'★'.repeat(Math.round(avg))}${'☆'.repeat(5-Math.round(avg))}</div><div style="font-size:11px;color:var(--muted)">${revs.length} ulasan</div></div></div>`;
+      html+=`<div class="rev-list-pd">${revs.map(r=>`<div class="ri"><div class="ri-top"><span class="ri-name">${esc(r.name)}</span><span class="ri-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span></div><div class="ri-text">${esc(r.text)}</div><div class="ri-date">${fdate(r.ts)}</div></div>`).join('')}</div>`;
+    }else{html+=`<div class="rev-empty">Belum ada ulasan. Jadilah yang pertama!</div>`;}
+    html+=`<div class="rev-form">
+      <div style="font-weight:700;font-size:14px;margin-bottom:11px">✍️ Tulis Ulasan</div>
+      <div class="fg"><label>Nama</label><input type="text" id="rv-name-pd" placeholder="Nama kamu..."></div>
+      <div class="fg"><label>Rating</label><div class="stars" id="star-row-pd"><span onclick="Store.setStarPD(1)">★</span><span onclick="Store.setStarPD(2)">★</span><span onclick="Store.setStarPD(3)">★</span><span onclick="Store.setStarPD(4)">★</span><span onclick="Store.setStarPD(5)">★</span></div></div>
+      <div class="fg"><label>Ulasan</label><textarea id="rv-text-pd" placeholder="Ceritakan pengalamanmu..."></textarea></div>
+      <button class="btn-main" onclick="Store.submitReviewPD(${pid})" style="margin-top:4px">✉️ Kirim Ulasan</button>
+    </div>`;
+    wrap.innerHTML=html;
+    starVal=0;this.updateStarUIPD();
+  },
+  setStarPD(n){starVal=n;this.updateStarUIPD();},
+  updateStarUIPD(){document.querySelectorAll('#star-row-pd span').forEach((s,i)=>s.classList.toggle('on',i<starVal));},
+  submitReviewPD(pid){
+    const name=(gv('rv-name-pd')||'').trim(),text=(gv('rv-text-pd')||'').trim();
+    if(!name){toast('Masukkan nama!','err');return;}if(!starVal){toast('Pilih rating!','err');return;}if(!text){toast('Tulis ulasan!','err');return;}
+    DB.reviews.push({id:Date.now(),pid,name,stars:starVal,text,ts:Date.now()});
+    save();updateStats();
+    const p=DB.products.find(x=>x.id===pid);if(p)this.renderProductDetail(p);
+    toast('Ulasan terkirim! 🙏');spawnConfetti();
+  },
+  incView(pid){const p=DB.products.find(x=>x.id===pid);if(p){p.views=(p.views||0)+1;save();updateStats();}},
+  toggleWish(pid,e){
+    if(e)e.stopPropagation();
+    const idx=DB.wishlist.indexOf(pid);
+    if(idx===-1){DB.wishlist.push(pid);toast('Ditambahkan ke wishlist ♥','ok');}
+    else{DB.wishlist.splice(idx,1);toast('Dihapus dari wishlist','info');}
+    save();
+    const card=q('pc-'+pid);
+    if(card){card.classList.toggle('wishlist-active',DB.wishlist.includes(pid));const btn=card.querySelector('.btn-wish');if(btn)btn.classList.toggle('on',DB.wishlist.includes(pid));}
+  },
+  openWishlist(){
+    const wrap=q('wishlist-content');
+    const items=DB.wishlist.map(id=>DB.products.find(p=>p.id===id)).filter(Boolean);
+    if(!items.length){wrap.innerHTML=`<div class="rev-empty">Wishlist masih kosong.</div>`;}
+    else{wrap.innerHTML=items.map(p=>{const cover=p.cover||(p.images&&p.images[0])||'';const img=cover?`<img src="${esc(cover)}" style="width:44px;height:44px;border-radius:7px;object-fit:cover">`:`<div style="width:44px;height:44px;border-radius:7px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px">${gicon(p.game)}</div>`;return`<div class="cart-item"><div class="cart-item-img" style="width:44px;height:44px">${img}</div><div class="cart-item-info"><div class="cart-item-name">${esc(p.name)}</div><div class="cart-item-price">${esc(p.price)}</div></div><button class="cart-item-del" onclick="Store.toggleWish(${p.id},null);Store.openWishlist()">🗑</button></div>`;}).join('');}
+    UI.openOv('ov-wishlist');
+  },
+  openRevModal(pid){
+    revPid=pid;starVal=0;
+    const p=DB.products.find(x=>x.id===pid);
+    st('rev-prod-name',p?p.name:'Ulasan');sv('rv-name','');sv('rv-text','');
+    document.querySelectorAll('#star-row span').forEach(s=>s.classList.remove('on'));
+    UI.openOv('ov-review');
+  },
+  setStar(n){starVal=n;document.querySelectorAll('#star-row span').forEach((s,i)=>s.classList.toggle('on',i<starVal));},
+  submitReview(){
+    const name=gv('rv-name').trim(),text=gv('rv-text').trim();
+    if(!name){toast('Masukkan nama!','err');return;}if(!starVal){toast('Pilih rating!','err');return;}if(!text){toast('Tulis ulasan!','err');return;}
+    DB.reviews.push({id:Date.now(),pid:revPid,name,stars:starVal,text,ts:Date.now()});
+    save();Store.renderGrid();updateStats();UI.closeOv('ov-review');
+    toast('Ulasan terkirim! 🙏');spawnConfetti();
+  }
+};
+
+/* ══════════ PRODUCT DETAIL SLIDER ══════════ */
+const PDSlider={
+  idx:0,
+  go(d){const p=DB.products.find(p=>p.images&&p.images.length>0);if(!p)return;const n=p.images.length;this.idx=(this.idx+d+n)%n;this.apply(n);},
+  goTo(i){const p=DB.products.find(p=>p.images&&p.images.length>0);if(!p)return;this.idx=i;this.apply(p.images.length);},
+  apply(total){
+    const t=q('pdsl-track');if(t)t.style.transform=`translateX(-${this.idx*100}%)`;
+    document.querySelectorAll('#pd-grid .sd').forEach((d,i)=>d.classList.toggle('on',i===this.idx));
+    document.querySelectorAll('.pd-sl-thumb-item').forEach((d,i)=>d.classList.toggle('on',i===this.idx));
+  }
+};
+// Re-bind PDSlider for correct product
+function pdSlGo(d){
+  const allSlides=document.querySelectorAll('#pdsl-track .pd-sl-slide');
+  const total=allSlides.length;if(!total)return;
+  PDSlider.idx=(PDSlider.idx+d+total)%total;PDSlider.apply(total);
+}
+function pdSlGoTo(i){
+  const total=document.querySelectorAll('#pdsl-track .pd-sl-slide').length;
+  PDSlider.idx=i;PDSlider.apply(total);
+}
+
+/* ══════════ CART ══════════ */
+const Cart={
+  toggle(){q('cart-sidebar').classList.toggle('open');q('cart-overlay').classList.toggle('on');this.render();},
+  close(){q('cart-sidebar').classList.remove('open');q('cart-overlay').classList.remove('on');},
+  add(pid){
+    if(DB.cart.includes(pid)){toast('Sudah di keranjang','warn');return;}
+    DB.cart.push(pid);save();this.updateBadge();toast('Ditambahkan ke keranjang ✅');
+    if(q('cart-sidebar').classList.contains('open'))this.render();
+  },
+  remove(pid){DB.cart=DB.cart.filter(i=>i!==pid);save();this.updateBadge();this.render();},
+  clear(){DB.cart=[];save();this.updateBadge();this.render();},
+  updateBadge(){const b=q('cart-badge');if(b){b.textContent=DB.cart.length;b.style.display=DB.cart.length?'flex':'none';}},
+  render(){
+    const body=q('cart-body'),foot=q('cart-foot');if(!body||!foot)return;
+    const items=DB.cart.map(id=>DB.products.find(p=>p.id===id)).filter(Boolean);
+    if(!items.length){body.innerHTML=`<div class="cart-empty"><div style="font-size:40px;margin-bottom:9px">🛒</div><p>Keranjang kosong</p></div>`;foot.innerHTML='';return;}
+    body.innerHTML=items.map(p=>{const cover=p.cover||(p.images&&p.images[0])||'';const img=cover?`<img class="cart-item-img" src="${esc(cover)}" onerror="this.style.background='var(--bg4)'">`:`<div class="cart-item-img" style="display:flex;align-items:center;justify-content:center;font-size:22px">${gicon(p.game)}</div>`;return`<div class="cart-item">${img}<div class="cart-item-info"><div class="cart-item-name">${esc(p.name)}</div><div class="cart-item-price">${esc(p.price)}</div></div><button class="cart-item-del" onclick="Cart.remove(${p.id})">🗑</button></div>`;}).join('');
+    const total=items.reduce((s,p)=>s+toN(p.price),0);
+    const wa=DB.settings.wa||'';
+    const msg=encodeURIComponent(`Halo admin, order:\n${items.map(p=>`- ${p.name} (${p.price})`).join('\n')}\nTotal: Rp${total.toLocaleString('id-ID')}`);
+    foot.innerHTML=`<div class="cart-total"><span style="font-size:12px;color:var(--text2)">Total (${items.length})</span><span class="cart-total-val">Rp${total.toLocaleString('id-ID')}</span></div>
+      <a href="https://wa.me/${wa}?text=${msg}" target="_blank" class="btn-main" style="display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;margin-top:0" onclick="Cart.close()">💬 Order via WhatsApp</a>
+      <button class="btn-sec" style="width:100%;margin-top:6px;text-align:center" onclick="Cart.clear()">🗑 Kosongkan</button>`;
+  }
+};
+
+/* ══════════ AUTH (USER) ══════════ */
+const Auth={
+  showTab(tab){
+    if(tab==='login'){q('auth-login-form').style.display='';q('auth-reg-form').style.display='none';q('tab-login-btn').classList.add('on');q('tab-reg-btn').classList.remove('on');}
+    else{q('auth-login-form').style.display='none';q('auth-reg-form').style.display='';q('tab-login-btn').classList.remove('on');q('tab-reg-btn').classList.add('on');}
+  },
+  openModal(){
+    ['auth-login-err','auth-reg-err'].forEach(id=>{const e=q(id);if(e)e.style.display='none';});
+    ['auth-email','auth-pass','reg-username','reg-email','reg-pass','reg-pass2'].forEach(id=>sv(id,''));
+    this.showTab('login');UI.openOv('ov-auth');setTimeout(()=>{const e=q('auth-email');if(e)e.focus();},150);
+  },
+  doLogin(){
+    const email=gv('auth-email').trim().toLowerCase(),pass=gv('auth-pass');
+    const err=q('auth-login-err');err.style.display='none';
+    if(!email||!pass){err.textContent='❌ Email dan password wajib.';err.style.display='block';return;}
+    const user=DB.users.find(u=>u.email===email&&u.passHash===hashPass(pass));
+    if(!user){err.textContent='❌ Email atau password salah.';err.style.display='block';return;}
+    saveSession({id:user.id,username:user.username,email:user.email,role:'user',photo:user.photo||''});
+    UI.closeOv('ov-auth');updateNavUser();ChatWidget.init();toast(`Selamat datang, ${user.username}! 👋`);
+  },
+  doRegister(){
+    const username=gv('reg-username').trim(),email=gv('reg-email').trim().toLowerCase(),pass=gv('reg-pass'),pass2=gv('reg-pass2');
+    const err=q('auth-reg-err');err.style.display='none';
+    if(!username||!email||!pass||!pass2){err.textContent='❌ Semua field wajib diisi.';err.style.display='block';return;}
+    if(username.length<3){err.textContent='❌ Nama min 3 karakter.';err.style.display='block';return;}
+    if(!/^[a-zA-Z0-9_]+$/.test(username)){err.textContent='❌ Hanya huruf, angka, underscore.';err.style.display='block';return;}
+    if(DB.users.find(u=>u.username.toLowerCase()===username.toLowerCase())){err.textContent='❌ Nama sudah dipakai.';err.style.display='block';return;}
+    if(DB.users.find(u=>u.email===email)){err.textContent='❌ Email sudah terdaftar.';err.style.display='block';return;}
+    if(pass.length<4){err.textContent='❌ Password min 4 karakter.';err.style.display='block';return;}
+    if(pass!==pass2){err.textContent='❌ Password tidak cocok.';err.style.display='block';return;}
+    const newUser={id:Date.now(),username,email,passHash:hashPass(pass),photo:'',createdAt:Date.now()};
+    DB.users.push(newUser);
+    if(!DB.chats[newUser.id])DB.chats[newUser.id]={};
+    save();saveSession({id:newUser.id,username,email,role:'user',photo:''});
+    UI.closeOv('ov-auth');updateNavUser();ChatWidget.init();toast(`Akun ${username} dibuat! 🎉`);spawnConfetti();
+  },
+  uploadProfPic(input){
+    const f=input.files[0];if(!f)return;
+    if(f.size>2*1024*1024){toast('Maks 2MB!','err');return;}
+    const r=new FileReader();
+    r.onload=e=>{
+      const profPrev=q('prof-preview');if(profPrev)profPrev.src=e.target.result;
+      // store temporarily
+      if(SESSION){SESSION._newPhoto=e.target.result;}
+    };
+    r.readAsDataURL(f);input.value='';
+  },
+  saveProfile(){
+    if(!SESSION||SESSION.role!=='user')return;
+    const user=DB.users.find(u=>u.id===SESSION.id);if(!user)return;
+    const newUser=(gv('prof-username')||'').trim();
+    const newPass=(gv('prof-newpass')||'').trim();
+    const cfPass=(gv('prof-cfpass')||'').trim();
+    const err=q('prof-err'),ok=q('prof-ok');err.style.display='none';ok.style.display='none';
+    if(newUser&&newUser!==user.username){
+      if(newUser.length<3){err.textContent='❌ Username min 3 karakter.';err.style.display='block';return;}
+      if(DB.users.find(u=>u.username.toLowerCase()===newUser.toLowerCase()&&u.id!==user.id)){err.textContent='❌ Username sudah dipakai.';err.style.display='block';return;}
+      user.username=newUser;SESSION.username=newUser;
+    }
+    if(newPass){
+      if(newPass.length<4){err.textContent='❌ Password min 4 karakter.';err.style.display='block';return;}
+      if(newPass!==cfPass){err.textContent='❌ Password tidak cocok.';err.style.display='block';return;}
+      user.passHash=hashPass(newPass);
+    }
+    if(SESSION._newPhoto){user.photo=SESSION._newPhoto;SESSION.photo=SESSION._newPhoto;delete SESSION._newPhoto;}
+    save();saveSession(SESSION);updateNavUser();ok.textContent='✅ Profil berhasil disimpan!';ok.style.display='block';
+    toast('Profil diupdate ✅');
+  },
+  logout(){saveSession(null);ChatWidget.close();updateNavUser();toast('Logout berhasil','info');}
+};
+
+/* ══════════ NAV USER ══════════ */
+let _umOpen=false;
+function updateNavUser(){
+  const area=q('nav-user-area');const fab=q('chat-fab');if(!area)return;
+  const avatarSrc=SESSION&&SESSION.photo?SESSION.photo:'';
+  const avatarEl=avatarSrc?`<img class="user-avatar-sm" src="${esc(avatarSrc)}" onerror="this.style.display='none'">`:`<div class="user-avatar-sm">${SESSION?avatarInitial(SESSION.username):'👤'}</div>`;
+  if(SESSION&&(SESSION.role==='user')){
+    area.innerHTML=`<div class="user-dd" id="user-dd">
+      <button class="nbtn nbtn-user" onclick="toggleUM()">${avatarEl}<span class="btn-text"> ${esc(SESSION.username)}</span></button>
+      <div class="user-menu" id="user-menu">
+        <div class="um-info"><div class="um-avatar" style="background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px;width:38px;height:38px;border-radius:50%">${avatarSrc?`<img src="${esc(avatarSrc)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:avatarInitial(SESSION.username)}</div><div class="um-txt"><div class="um-name">${esc(SESSION.username)}</div><div class="um-role">User</div></div></div>
+        <div class="um-item" onclick="openProfile()">👤 Profil Saya</div>
+        <div class="um-item" onclick="ChatWidget.toggle();toggleUM()">💬 Chat Admin</div>
+        <div class="um-item" onclick="Store.openWishlist();toggleUM()">❤️ Wishlist</div>
+        <div class="um-item danger" onclick="Auth.logout();toggleUM()">🚪 Logout</div>
+      </div>
+    </div>`;
+    if(fab)fab.classList.add('visible');
+  }else{
+    area.innerHTML=`<button class="nbtn nbtn-user" onclick="Auth.openModal()">👤<span class="btn-text"> Login</span></button>`;
+    if(fab)fab.classList.remove('visible');
+  }
+}
+function toggleUM(){_umOpen=!_umOpen;const m=q('user-menu');if(m)m.classList.toggle('on',_umOpen);}
+document.addEventListener('click',e=>{if(_umOpen&&!e.target.closest('#user-dd')){const m=q('user-menu');if(m)m.classList.remove('on');_umOpen=false;}});
+function openProfile(){
+  if(!SESSION)return;
+  const user=DB.users.find(u=>u.id===SESSION.id);if(!user)return;
+  sv('prof-username',user.username);sv('prof-newpass','');sv('prof-cfpass','');
+  const pp=q('prof-preview');if(pp)pp.src=user.photo||SVG0;
+  const err=q('prof-err'),ok=q('prof-ok');if(err)err.style.display='none';if(ok)ok.style.display='none';
+  UI.openOv('ov-profile');toggleUM();
+}
+
+/* ══════════ CHAT CONTACTS (owner + admins) ══════════ */
+function getChatContacts(){
+  // Returns sorted contacts: owner first then admins
+  const contacts=[];
+  // Owner
+  contacts.push({id:OWNER_ID,username:'Aetherless',role:'owner',photo:DB.settings.ownerPhoto||''});
+  // Admins
+  DB.admins.filter(a=>!isExpired(a)).forEach(a=>{
+    contacts.push({id:a.id,username:a.username,role:'admin',photo:a.photo||''});
+  });
+  return contacts;
+}
+
+/* ══════════ CHAT WIDGET ══════════ */
+let cwContact=null; // current contact id
+const ChatWidget={
+  init(){this.renderWindow();this.startPoll();},
+  toggle(){if(!SESSION){Auth.openModal();return;}const w=q('chat-window');w.classList.contains('open')?this.close():(w.classList.add('open'),this.renderWindow(),this.scrollBottom());},
+  close(){const w=q('chat-window');if(w)w.classList.remove('open');},
+  openWithMsg(autoMsg){
+    if(!SESSION){Auth.openModal();return;}
+    const contacts=getChatContacts();
+    if(contacts.length){
+      cwContact=contacts[0].id;
+    }
+    const w=q('chat-window');w.classList.add('open');
+    this.renderWindow();
+    // pre-fill input
+    const inp=q('cw-msg-input');if(inp)inp.value=autoMsg;
+    this.scrollBottom();
+  },
+  renderWindow(){
+    const cw=q('chat-window');if(!cw)return;
+    if(!SESSION){
+      cw.innerHTML=`<div class="cw-head"><div class="cw-head-info"><div class="cw-contact-avatar">💬</div><div><div class="cw-title">Chat Admin</div></div></div><button class="cw-close" onclick="ChatWidget.close()">✕</button></div><div class="chat-login-prompt"><span style="font-size:36px">💬</span><p>Login dulu untuk chat dengan admin</p><button class="btn-main" onclick="Auth.openModal();ChatWidget.close()" style="margin-top:4px">Login / Daftar</button></div>`;
+      return;
+    }
+    const contacts=getChatContacts();
+    if(!cwContact&&contacts.length)cwContact=contacts[0].id;
+    if(cwContact){
+      this.renderChatView(cwContact,contacts);
+    }else{
+      cw.innerHTML=`<div class="cw-head"><div>Belum ada kontak admin</div><button class="cw-close" onclick="ChatWidget.close()">✕</button></div>`;
+    }
+  },
+  renderContactList(contacts){
+    const cw=q('chat-window');if(!cw)return;
+    const listHtml=contacts.map(c=>{
+      const msgs=this.getUserMsgs(SESSION.id,c.id);
+      const last=msgs[msgs.length-1];
+      const unread=(DB.chatMeta[this.metaKey(SESSION.id,c.id)]||{}).unreadUser||0;
+      const av=c.photo?`<img class="cw-contact-avatar" src="${esc(c.photo)}" style="object-fit:cover" onerror="this.style.display='none'">`:`<div class="cw-contact-avatar">${avatarInitial(c.username)}</div>`;
+      return`<div class="cw-contact-item${cwContact===c.id?' on':''}" onclick="ChatWidget.selectContact(${JSON.stringify(c.id)})">
+        ${av}
+        <div class="cw-contact-info"><div class="cw-contact-name">${esc(c.username)}</div><div class="cw-contact-role">${c.role==='owner'?'👑 Owner':'⚙ Admin'}</div></div>
+        <div class="chat-unread-dot${unread?' on':''}"></div>
+      </div>`;
+    }).join('');
+    return listHtml;
+  },
+  renderChatView(contactId,contacts){
+    const cw=q('chat-window');if(!cw)return;
+    const contact=contacts.find(c=>c.id===contactId)||contacts[0];if(!contact)return;
+    const av=contact.photo?`<img class="cw-contact-avatar" src="${esc(contact.photo)}" style="object-fit:cover;border-radius:50%;width:32px;height:32px" onerror="this.style.display='none'">`:`<div class="cw-contact-avatar">${avatarInitial(contact.username)}</div>`;
+    const msgs=this.getUserMsgs(SESSION.id,contactId);
+    const msgsHtml=msgs.length?msgs.map(m=>{
+      const isMine=m.from===SESSION.id;
+      return`<div class="msg-bubble${isMine?' mine':' admin-r'}"><div class="msg-sender">${isMine?'Kamu':esc(m.fromName||contact.username)}</div>${esc(m.text)}<span class="msg-time">${ftime(m.ts)}</span></div>`;
+    }).join(''):`<div class="msg-system">Mulai chat dengan ${esc(contact.username)} 👋</div>`;
+    // back btn if multiple contacts
+    const backBtn=contacts.length>1?`<button class="cw-close" onclick="ChatWidget.showContactList()" style="font-size:11px;width:auto;padding:0 8px">← Kontak</button>`:'';
+    cw.innerHTML=`<div class="cw-head">
+      <div class="cw-head-info">${av}<div><div class="cw-title">${esc(contact.username)}</div><div class="cw-online">${contact.role==='owner'?'👑 Owner':'⚙ Admin'}</div></div></div>
+      <div style="display:flex;gap:4px">${backBtn}<button class="cw-close" onclick="ChatWidget.close()">✕</button></div>
+    </div>
+    <div class="cw-msgs" id="cw-msgs">${msgsHtml}</div>
+    <div class="cw-input-wrap"><input class="cw-input" id="cw-msg-input" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')ChatWidget.send()"><button class="cw-send" onclick="ChatWidget.send()">➤</button></div>`;
+    this.markUserRead(SESSION.id,contactId);
+    this.scrollBottom();
+  },
+  showContactList(){
+    const cw=q('chat-window');if(!cw)return;
+    const contacts=getChatContacts();
+    const listHtml=this.renderContactList(contacts);
+    cw.innerHTML=`<div class="cw-head"><div class="cw-head-info"><div class="cw-contact-avatar">💬</div><div class="cw-title">Pilih Admin</div></div><button class="cw-close" onclick="ChatWidget.close()">✕</button></div>
+    <div class="cw-contact-list">${listHtml}</div>`;
+  },
+  selectContact(cid){cwContact=cid;this.renderWindow();},
+  metaKey(uid,cid){return`${uid}__${cid}`;},
+  getUserMsgs(uid,cid){return(DB.chats[uid]||{})[cid]||[];},
+  send(){
+    if(!SESSION||!cwContact)return;
+    const inp=q('cw-msg-input');const text=(inp?inp.value:'').trim();if(!text)return;
+    if(!DB.chats[SESSION.id])DB.chats[SESSION.id]={};
+    if(!DB.chats[SESSION.id][cwContact])DB.chats[SESSION.id][cwContact]=[];
+    const msg={id:Date.now(),from:SESSION.id,fromName:SESSION.username,to:cwContact,text,ts:Date.now()};
+    DB.chats[SESSION.id][cwContact].push(msg);
+    const mk=this.metaKey(SESSION.id,cwContact);
+    if(!DB.chatMeta[mk])DB.chatMeta[mk]={};
+    DB.chatMeta[mk].unreadAdmin=(DB.chatMeta[mk].unreadAdmin||0)+1;
+    DB.chatMeta[mk].lastTs=msg.ts;
+    save();if(inp)inp.value='';
+    this.renderWindow();this.scrollBottom();
+    AdminChat.refreshBadge();
+  },
+  markUserRead(uid,cid){const mk=this.metaKey(uid,cid);if(DB.chatMeta[mk]){DB.chatMeta[mk].unreadUser=0;save();}this.updateDot();},
+  updateDot(){
+    if(!SESSION)return;
+    let total=0;getChatContacts().forEach(c=>{const mk=this.metaKey(SESSION.id,c.id);total+=(DB.chatMeta[mk]||{}).unreadUser||0;});
+    const dot=q('chat-fab-dot');if(dot)dot.classList.toggle('on',total>0);
+  },
+  _lastState:'',
+  startPoll(){
+    setInterval(()=>{
+      if(!SESSION)return;
+      // check for new msgs
+      let newState='';
+      getChatContacts().forEach(c=>{
+        const msgs=this.getUserMsgs(SESSION.id,c.id);
+        newState+=msgs.length+'|';
+      });
+      if(newState!==this._lastState){
+        this._lastState=newState;
+        const w=q('chat-window');
+        if(w&&w.classList.contains('open'))this.renderWindow();
+        else this.updateDot();
+      }
+    },1000);
+  },
+  scrollBottom(){setTimeout(()=>{const m=q('cw-msgs');if(m)m.scrollTop=m.scrollHeight;},60);}
+};
+
+/* ══════════ ADMIN CHAT ══════════ */
+let admChatUser=null,admChatContact=null; // user and contact
+const AdminChat={
+  refreshBadge(){
+    // Count total unread for admin/owner
+    if(!SESSION||(SESSION.role!=='admin'&&SESSION.role!=='owner'))return;
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    let total=0;
+    Object.keys(DB.chats).forEach(uid=>{
+      const userChats=DB.chats[uid]||{};
+      const msgs=userChats[myId]||[];
+      const mk=ChatWidget.metaKey(uid,myId);
+      total+=(DB.chatMeta[mk]||{}).unreadAdmin||0;
+    });
+    const tb=q('chat-badge-tab');if(tb){tb.textContent=total;tb.classList.toggle('on',total>0);}
+  },
+  getConversations(){
+    // Returns all users who have sent messages to current admin/owner
+    if(!SESSION)return[];
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    const convs=[];
+    Object.keys(DB.chats).forEach(uid=>{
+      const uNum=parseInt(uid)||uid;
+      const userChats=DB.chats[uNum]||DB.chats[uid]||{};
+      const msgs=userChats[myId]||[];
+      if(msgs.length){
+        const user=DB.users.find(u=>u.id==uid);
+        if(user){
+          const mk=ChatWidget.metaKey(uid,myId);
+          const unread=(DB.chatMeta[mk]||{}).unreadAdmin||0;
+          convs.push({user,msgs,unread,lastTs:msgs[msgs.length-1].ts});
+        }
+      }
+    });
+    return convs.sort((a,b)=>b.lastTs-a.lastTs);
+  },
+  renderUserList(){
+    const list=q('acl-list');if(!list)return;
+    const convs=this.getConversations();
+    const badge=q('acl-badge');if(badge)badge.textContent=`${convs.length} chat`;
+    this.refreshBadge();
+    if(!convs.length){list.innerHTML=`<div style="padding:24px;text-align:center;color:var(--muted);font-size:12px">Belum ada pesan masuk</div>`;return;}
+    list.innerHTML=convs.map(c=>{
+      const u=c.user;const last=c.msgs[c.msgs.length-1];
+      const av=u.photo?`<img class="acl-avatar-sm" src="${esc(u.photo)}" style="object-fit:cover" onerror="this.style.display='none'">`:`<div class="acl-avatar-sm">${avatarInitial(u.username)}</div>`;
+      const isOn=admChatUser===u.id;
+      return`<div class="acl-item${isOn?' on':''}" onclick="AdminChat.selectUser(${u.id})">
+        ${av}
+        <div class="acl-info"><div class="acl-name">${esc(u.username)}</div><div class="acl-preview">${esc(last.text.slice(0,30))}</div></div>
+        <div class="acl-meta"><div class="acl-time">${fdt(last.ts)}</div>${c.unread?`<div class="acl-unread">${c.unread}</div>`:''}</div>
+      </div>`;
+    }).join('');
+  },
+  selectUser(uid){
+    admChatUser=uid;
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    const mk=ChatWidget.metaKey(uid,myId);
+    if(DB.chatMeta[mk])DB.chatMeta[mk].unreadAdmin=0;
+    save();this.renderUserList();this.renderConversation();
+    const noUser=q('acm-no-user');const area=q('acm-chat-area');
+    if(noUser)noUser.style.display='none';if(area){area.style.display='flex';}
+  },
+  renderConversation(){
+    const uid=admChatUser;if(!uid)return;
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    const user=DB.users.find(u=>u.id==uid);if(!user)return;
+    st('acm-username',user.username);st('acm-email',user.email);
+    const av=q('acm-avatar');if(av){if(user.photo){av.innerHTML=`<img src="${esc(user.photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;}else{av.textContent=avatarInitial(user.username);}}
+    const wrap=q('acm-msgs');if(!wrap)return;
+    const msgs=(DB.chats[uid]||{})[myId]||[];
+    if(!msgs.length){wrap.innerHTML=`<div class="acm-no-user" style="flex:none;color:var(--muted);text-align:center;padding:24px">Belum ada pesan</div>`;return;}
+    wrap.innerHTML=msgs.map(m=>{
+      const isAdmin=m.from===myId;
+      return`<div class="adm-msg-bubble${isAdmin?' admin-side':' user-side'}">
+        <div class="msg-sender" style="font-size:9px;opacity:.6;margin-bottom:1px">${isAdmin?'Kamu (Admin)':esc(user.username)}</div>
+        ${esc(m.text)}<div class="msg-time">${fdt(m.ts)}</div>
+      </div>`;
+    }).join('');
+    setTimeout(()=>{if(wrap)wrap.scrollTop=wrap.scrollHeight;},60);
+  },
+  sendReply(){
+    const uid=admChatUser;if(!uid||!SESSION)return;
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    const myName=SESSION.username;
+    const inp=q('acm-input');const text=(inp?inp.value:'').trim();if(!text)return;
+    if(!DB.chats[uid])DB.chats[uid]={};
+    if(!DB.chats[uid][myId])DB.chats[uid][myId]=[];
+    const msg={id:Date.now(),from:myId,fromName:myName,to:uid,text,ts:Date.now()};
+    DB.chats[uid][myId].push(msg);
+    const mk=ChatWidget.metaKey(uid,myId);
+    if(!DB.chatMeta[mk])DB.chatMeta[mk]={};
+    DB.chatMeta[mk].unreadUser=(DB.chatMeta[mk].unreadUser||0)+1;
+    DB.chatMeta[mk].lastTs=msg.ts;
+    save();if(inp)inp.value='';this.renderConversation();this.renderUserList();
+    // notify user widget
+    if(SESSION&&(SESSION.id==uid)){ChatWidget.updateDot&&ChatWidget.updateDot();}
+  },
+  clearConversation(){
+    const uid=admChatUser;if(!uid)return;
+    const myId=SESSION.role==='owner'?OWNER_ID:SESSION.id;
+    const user=DB.users.find(u=>u.id==uid);
+    if(!confirm(`Hapus riwayat chat dengan ${user?user.username:'pengguna ini'}?`))return;
+    if(DB.chats[uid]&&DB.chats[uid][myId])DB.chats[uid][myId]=[];
+    const mk=ChatWidget.metaKey(uid,myId);
+    if(DB.chatMeta[mk]){DB.chatMeta[mk].unreadAdmin=0;DB.chatMeta[mk].lastTs=0;}
+    save();this.renderConversation();this.renderUserList();toast('Riwayat dihapus','info');
+  },
+  startPoll(){
+    setInterval(()=>{
+      const isAdm=q('view-admin')&&q('view-admin').classList.contains('active');
+      const isChat=q('tp-chat')&&q('tp-chat').classList.contains('on');
+      this.refreshBadge();
+      if(isAdm&&isChat){this.renderUserList();if(admChatUser)this.renderConversation();}
+    },1200);
+  }
+};
+
+/* ══════════ PRODUCT FORM ══════════ */
+let pfEditId=null,pfImgs=[],pfCover='';
+const PF={
+  open(id){
+    pfEditId=null;pfImgs=[];pfCover='';
+    st('pf-title','Tambah Produk');
+    ['pf-name','pf-game','pf-desc','pf-price','pf-price-old','pf-url','pf-tags','pf-cover-url'].forEach(id=>sv(id,''));
+    sv('pf-badge','');sv('pf-stock','');
+    this.renderThumbs();this.renderCoverPrev();
+    UI.openAdmOv('adm-ov-prod');setTimeout(()=>{const e=q('pf-name');if(e)e.focus();},100);
+  },
+  openEdit(id){
+    const p=DB.products.find(x=>x.id===id);if(!p)return;
+    pfEditId=id;pfImgs=[...(p.images||[])];pfCover=p.cover||'';
+    st('pf-title','Edit Produk');
+    sv('pf-name',p.name);sv('pf-game',p.game);sv('pf-desc',p.desc);
+    sv('pf-price',p.price);sv('pf-price-old',p.priceOld||'');
+    sv('pf-badge',p.badge||'');sv('pf-url','');sv('pf-cover-url','');
+    sv('pf-tags',p.tags||'');sv('pf-stock',p.stock||'');
+    this.renderThumbs();this.renderCoverPrev();
+    UI.openAdmOv('adm-ov-prod');
+  },
+  onCoverImg(input){
+    const f=input.files[0];if(!f)return;
+    const r=new FileReader();r.onload=e=>{pfCover=e.target.result;this.renderCoverPrev();};r.readAsDataURL(f);input.value='';
+  },
+  addCoverUrl(){const u=gv('pf-cover-url').trim();if(!u){toast('URL kosong!','err');return;}pfCover=u;sv('pf-cover-url','');this.renderCoverPrev();toast('Cover set ✅');},
+  renderCoverPrev(){const w=q('pf-cover-prev');if(!w)return;w.innerHTML=pfCover?`<img src="${esc(pfCover)}" style="width:100%;height:100%;object-fit:cover" onerror="this.innerHTML='<span style=color:var(--muted);font-size:11px>Gagal load</span>'">`:`<span style="color:var(--muted);font-size:12px">Belum ada cover</span>`;},
+  onMultiImg(input){
+    const files=Array.from(input.files);let done=0;if(!files.length)return;
+    files.forEach(f=>{const r=new FileReader();r.onload=e=>{pfImgs.push(e.target.result);done++;if(done===files.length)this.renderThumbs();};r.readAsDataURL(f);});input.value='';
+  },
+  addUrlImg(){const u=gv('pf-url').trim();if(!u){toast('URL kosong!','err');return;}pfImgs.push(u);sv('pf-url','');this.renderThumbs();toast('URL gambar ditambahkan');},
+  removeImg(i){pfImgs.splice(i,1);this.renderThumbs();},
+  renderThumbs(){const w=q('pf-thumbs');if(!w)return;w.innerHTML=pfImgs.map((src,i)=>`<div class="img-th"><img src="${esc(src)}" onerror="this.style.display='none'"><button class="img-th-x" onclick="PF.removeImg(${i})">✕</button></div>`).join('');},
+  save(){
+    const name=gv('pf-name').trim(),game=gv('pf-game').trim(),desc=gv('pf-desc').trim();
+    const price=gv('pf-price').trim(),priceOld=gv('pf-price-old').trim(),badge=gv('pf-badge');
+    const tags=gv('pf-tags').trim(),stock=parseInt(gv('pf-stock'))||0;
+    if(!name||!price){toast('Nama dan harga wajib!','err');return;}
+    const data={name,game,desc,price,priceOld,badge,tags,stock,images:[...pfImgs],cover:pfCover};
+    if(pfEditId!==null){
+      const idx=DB.products.findIndex(x=>x.id===pfEditId);
+      if(idx!==-1)DB.products[idx]={...DB.products[idx],...data};
+      toast('Produk diupdate ✅');
+    }else{
+      DB.products.push({id:Date.now(),...data,sold:false,views:0});
+      toast('Produk ditambahkan ✅');
+    }
+    save();UI.closeAdmOv('adm-ov-prod');updateStats();buildControls();Store.renderGrid();Admin.renderTable();Admin.renderDash();
+  }
+};
+
+/* ══════════ OWNER PANEL ══════════ */
+let aafPic='',aafEditId=null;
+const OwnerPanel={
+  onDurChange(){const v=gv('aaf-dur');const cd=q('aaf-custom-dur');if(cd)cd.style.display=v==='custom'?'':'none';},
+  randUsername(){sv('aaf-username','admin_'+randStr(5,'abcdefghijklmnopqrstuvwxyz0123456789'));},
+  randPass(){sv('aaf-pass',randStr(10,'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$'));},
+  onAdminPic(input){
+    const f=input.files[0];if(!f)return;
+    const r=new FileReader();r.onload=e=>{aafPic=e.target.result;const pv=q('aaf-preview');if(pv)pv.src=aafPic;};r.readAsDataURL(f);input.value='';
+  },
+  openCreate(){
+    aafEditId=null;aafPic='';
+    st('aaf-title','Buat Akun Admin');
+    sv('aaf-username','');sv('aaf-pass','');sv('aaf-dur','1d');sv('aaf-custom-days','');
+    const pv=q('aaf-preview');if(pv)pv.src=SVG0;
+    const cd=q('aaf-custom-dur');if(cd)cd.style.display='none';
+    const err=q('aaf-err');if(err)err.style.display='none';
+    UI.openAdmOv('adm-ov-admin');
+  },
+  openEdit(id){
+    const a=DB.admins.find(x=>x.id===id);if(!a)return;
+    aafEditId=id;aafPic=a.photo||'';
+    st('aaf-title','Edit Akun Admin');
+    sv('aaf-username',a.username);sv('aaf-pass','');
+    const pv=q('aaf-preview');if(pv)pv.src=aafPic||SVG0;
+    const err=q('aaf-err');if(err)err.style.display='none';
+    UI.openAdmOv('adm-ov-admin');
+  },
+  saveAdmin(){
+    const username=gv('aaf-username').trim();const pass=gv('aaf-pass');
+    const durVal=gv('aaf-dur');const customDays=gv('aaf-custom-days');
+    const err=q('aaf-err');err.style.display='none';
+    if(!username){err.textContent='❌ Username wajib diisi.';err.style.display='block';return;}
+    if(aafEditId===null&&!pass){err.textContent='❌ Password wajib untuk akun baru.';err.style.display='block';return;}
+    if(DB.admins.find(a=>a.username.toLowerCase()===username.toLowerCase()&&a.id!==aafEditId)){err.textContent='❌ Username sudah dipakai.';err.style.display='block';return;}
+    const expiry=calcExpiry(durVal,customDays);
+    if(aafEditId!==null){
+      const idx=DB.admins.findIndex(x=>x.id===aafEditId);
+      if(idx!==-1){
+        const a=DB.admins[idx];
+        a.username=username;if(pass)a.passHash=hashPass(pass);
+        a.photo=aafPic||a.photo||'';a.expiry=expiry;
+      }
+      toast('Admin diupdate ✅');
+    }else{
+      const newAdmin={id:uid(),username,passHash:hashPass(pass),photo:aafPic||'',createdAt:Date.now(),expiry};
+      DB.admins.push(newAdmin);
+      toast(`Admin "${username}" dibuat ✅`);
+    }
+    save();UI.closeAdmOv('adm-ov-admin');this.renderList();
+  },
+  deleteAdmin(id){
+    const a=DB.admins.find(x=>x.id===id);
+    if(!a||!confirm(`Hapus akun admin "${a.username}"?`))return;
+    DB.admins=DB.admins.filter(x=>x.id!==id);
+    save();this.renderList();toast('Admin dihapus','info');
+  },
+  renderList(){
+    const wrap=q('owner-admin-list');if(!wrap)return;
+    if(!DB.admins.length){wrap.innerHTML=`<div style="text-align:center;padding:24px;color:var(--muted);font-size:12px">Belum ada akun admin.</div>`;return;}
+    wrap.innerHTML=DB.admins.map(a=>{
+      const av=a.photo?`<img class="admin-card-avatar" src="${esc(a.photo)}">`:`<div class="admin-card-avatar" style="display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--bg4)">${avatarInitial(a.username)}</div>`;
+      const expBadge=expiryLabel(a);
+      const expiredCls=isExpired(a)?'opacity:.5':'';
+      return`<div class="admin-card" style="${expiredCls}">
+        ${av}
+        <div class="admin-card-info">
+          <div class="admin-card-name">${esc(a.username)} ${isExpired(a)?'<span style="color:var(--red2);font-size:10px">[EXPIRED]</span>':''}</div>
+          <div class="admin-card-email">Dibuat: ${fdate(a.createdAt)}</div>
+          <div style="margin-top:3px">${expBadge}</div>
+          <div class="admin-card-acts">
+            <button class="ab ed" onclick="OwnerPanel.openEdit(${JSON.stringify(a.id)})">Edit</button>
+            <button class="ab dl" onclick="OwnerPanel.deleteAdmin(${JSON.stringify(a.id)})">Hapus</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+};
+
+/* ══════════ ADMIN MODULE ══════════ */
+let selectedRows=new Set();
+const Admin={
+  doLogin(){
+    const uname=gv('inp-adm-user').trim();const pass=gv('inp-adm-pass');
+    const err=q('login-err');err.style.display='none';
+    // Check owner
+    if(uname==='Aetherless'&&pass===DB.settings.password){
+      saveSession({id:OWNER_ID,username:'Aetherless',role:'owner',photo:DB.settings.ownerPhoto||''});
+      UI.closeOv('ov-login');this.enterPanel();return;
+    }
+    // Check admins
+    const adm=DB.admins.find(a=>a.username===uname&&a.passHash===hashPass(pass));
+    if(adm){
+      if(isExpired(adm)){err.textContent='❌ Akun admin sudah expired.';err.style.display='block';return;}
+      saveSession({id:adm.id,username:adm.username,role:'admin',photo:adm.photo||''});
+      UI.closeOv('ov-login');this.enterPanel();return;
+    }
+    err.textContent='❌ Username atau password salah.';err.style.display='block';
+    sv('inp-adm-pass','');q('inp-adm-pass').focus();
+  },
+  enterPanel(){
+    UI.showAdmin();
+    this.buildUI();
+    applySettings();updateStats();
+    AdminChat.startPoll();
+    toast(`Selamat datang, ${SESSION.username}! 👋`);
+  },
+  buildUI(){
+    // Build tabbar and body based on role
+    const isOwner=SESSION.role==='owner';
+    const tabbar=q('adm-tabbar');const topRight=q('adm-top-right');const titleBar=q('adm-title-bar');
+    if(titleBar)titleBar.textContent=`⚙ ${isOwner?'OWNER':'ADMIN'} PANEL`;
+    // Avatar in topbar
+    if(topRight){
+      const av=SESSION.photo?`<img src="${esc(SESSION.photo)}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--border2)">`:`<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:700">${avatarInitial(SESSION.username)}</div>`;
+      topRight.innerHTML=`${isOwner?`<button class="btn-sec" style="font-size:11px;padding:5px 11px" onclick="PF.open()">+ Produk</button>`:`<button class="btn-sec" style="font-size:11px;padding:5px 11px" onclick="PF.open()">+ Produk</button>`}${av}`;
+    }
+    // Tabs
+    const tabs=isOwner
+      ?[['tp-dash','Dashboard'],['tp-prod','Produk'],['tp-revs','Ulasan'],['tp-chat','Chat <span class="chat-badge-tab" id="chat-badge-tab"></span>'],['tp-banner','Banner'],['tp-admins','Akun Admin'],['tp-sets','Pengaturan']]
+      :[['tp-dash','Dashboard'],['tp-prod','Produk'],['tp-revs','Ulasan'],['tp-chat','Chat <span class="chat-badge-tab" id="chat-badge-tab"></span>']];
+    if(tabbar)tabbar.innerHTML=tabs.map((t,i)=>`<button class="at${i===0?' on':''}" onclick="Admin.switchTab('${t[0]}',this)">${t[1]}</button>`).join('');
+    // Build body
+    this.buildBody(isOwner);
+    this.renderDash();this.renderTable();this.renderRevs();AdminChat.renderUserList();
+    if(isOwner){this.renderBannerManager();OwnerPanel.renderList();}
+  },
+  buildBody(isOwner){
+    const wrap=q('adm-body-wrap');if(!wrap)return;
+    const ownerTabs=isOwner?`
+    <!-- BANNER TAB -->
+    <div class="tp" id="tp-banner">
+      <div class="sec-hd2"><h3>🖼 Banner Slider</h3><span style="font-size:12px;color:var(--muted)">Auto slide 2 detik</span></div>
+      <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:12px;margin-bottom:13px;font-size:11px;color:var(--text2);">
+        📐 <b>Ukuran banner ideal: 1920×540px atau 1280×360px (rasio 16:4.5)</b> — Format JPG/PNG/WebP
+      </div>
+      <div class="img-thumbs-wrap" id="banner-thumbs"></div>
+      <div class="img-drop" onclick="document.getElementById('banner-file').click()">
+        <p>📸 Upload banner (bisa banyak sekaligus — rasio 16:4.5 direkomendasikan)</p>
+      </div>
+      <input type="file" id="banner-file" accept="image/*" multiple style="display:none" onchange="Admin.onBannerUpload(this)">
+      <div style="display:flex;gap:6px;margin-top:7px">
+        <input type="text" id="banner-url-inp" placeholder="Atau paste URL banner..." style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:7px 10px;font-size:12px;outline:none">
+        <button class="btn-sec" onclick="Admin.addBannerUrl()" style="padding:7px 10px;font-size:11px">+ URL</button>
+      </div>
+      <button class="btn-main" style="margin-top:10px" onclick="Admin.saveBanners()">💾 Simpan Banner</button>
+    </div>
+    <!-- ADMIN ACCOUNTS TAB -->
+    <div class="tp" id="tp-admins">
+      <div class="sec-hd2"><h3>👥 Akun Admin</h3><button class="btn-sec" onclick="OwnerPanel.openCreate()">+ Buat Admin Baru</button></div>
+      <div id="owner-admin-list"></div>
+    </div>
+    <!-- SETTINGS TAB -->
+    <div class="tp" id="tp-sets">
+      <div class="set-grid">
+        <div class="set-card">
+          <h3>🏪 Identitas & Logo</h3>
+          <div style="display:flex;align-items:center;gap:13px;margin-bottom:13px">
+            <div class="prof-circle" onclick="document.getElementById('logo-file').click()"><img id="set-logo-img" src="" alt=""></div>
+            <div><p style="font-size:11px;color:var(--text2);margin-bottom:7px">Klik untuk upload logo toko</p><button class="btn-sec" style="font-size:10px;padding:4px 10px" onclick="document.getElementById('logo-file').click()">📷 Logo</button></div>
+          </div>
+          <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="Admin.uploadLogo(this)">
+          <div style="display:flex;align-items:center;gap:13px;margin-bottom:13px">
+            <div class="prof-circle" onclick="document.getElementById('owner-pic-file').click()"><img id="owner-pic-img" src="${esc(DB.settings.ownerPhoto||SVG0)}" alt="owner"></div>
+            <div><p style="font-size:11px;color:var(--text2);margin-bottom:7px">Foto profil Owner (Aetherless)</p><button class="btn-sec" style="font-size:10px;padding:4px 10px" onclick="document.getElementById('owner-pic-file').click()">📷 Foto</button></div>
+          </div>
+          <input type="file" id="owner-pic-file" accept="image/*" style="display:none" onchange="Admin.uploadOwnerPic(this)">
+          <div class="fg"><label>Nama Toko</label><input type="text" id="set-name" placeholder="AE Store"></div>
+          <div class="fg"><label>Tagline</label><input type="text" id="set-tagline"></div>
+          <div class="fg"><label>WhatsApp (tanpa +/0)</label><input type="text" id="set-wa"></div>
+          <div class="fg"><label>Pesan WA Default</label><input type="text" id="set-wa-msg"></div>
+          <div class="fg"><label>Teks Promo Banner</label><input type="text" id="set-promo"></div>
+          <div class="toggle-wrap"><span class="toggle-label">Tampilkan Promo Banner</span><label class="toggle"><input type="checkbox" id="set-promo-on" onchange="Admin.togglePromo(this)"><span class="toggle-slider"></span></label></div>
+          <button class="btn-main" onclick="Admin.saveInfo()">💾 Simpan</button>
+        </div>
+        <div class="set-card">
+          <h3>🎨 Tema Warna</h3>
+          <div class="clr-row"><label>Aksen</label><input type="color" id="c-ac" oninput="q('c-ac-h').textContent=this.value"><span class="clr-hex" id="c-ac-h"></span></div>
+          <div class="clr-row"><label>Background</label><input type="color" id="c-bg" oninput="q('c-bg-h').textContent=this.value"><span class="clr-hex" id="c-bg-h"></span></div>
+          <div class="clr-row"><label>Card</label><input type="color" id="c-cd" oninput="q('c-cd-h').textContent=this.value"><span class="clr-hex" id="c-cd-h"></span></div>
+          <div class="brow"><button class="btn-main" style="margin:0" onclick="Admin.saveTheme()">Terapkan</button><button class="btn-sec" onclick="Admin.resetTheme()">Reset</button></div>
+        </div>
+        <div class="set-card">
+          <h3>🔒 Ganti Password Owner</h3>
+          <div class="fg"><label>Password Lama</label><input type="password" id="pw-old"></div>
+          <div class="fg"><label>Password Baru</label><input type="password" id="pw-new"></div>
+          <div class="fg"><label>Konfirmasi</label><input type="password" id="pw-cf"></div>
+          <div class="errbox" id="pw-err"></div>
+          <button class="btn-main" onclick="Admin.changePass()">💾 Simpan</button>
+        </div>
+        <div class="set-card">
+          <h3>💾 Backup & Restore</h3>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:13px;line-height:1.7">Export/Import seluruh data. Reset menghapus semua.</p>
+          <div class="brow"><button class="btn-sec" onclick="Admin.exportData()">📤 Export</button><button class="btn-sec" onclick="document.getElementById('import-file').click()">📥 Import</button></div>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="Admin.importData(this)">
+          <div style="margin-top:11px"><button class="btn-sec" style="width:100%;border-color:rgba(255,68,68,.3);color:var(--red2)" onclick="Admin.resetAll()">🗑 Reset Semua Data</button></div>
+        </div>
+      </div>
+    </div>`:'';
+
+    // Admin self-settings (change own pw/username)
+    const adminSelfSettings=SESSION.role==='admin'?`
+    <div class="tp" id="tp-self">
+      <div class="set-grid">
+        <div class="set-card">
+          <h3>👤 Profil Admin</h3>
+          <div style="display:flex;gap:13px;align-items:center;margin-bottom:13px">
+            <div class="prof-circle" onclick="document.getElementById('adm-prof-pic').click()"><img id="adm-prof-preview" src="${esc(SESSION.photo||SVG0)}" alt=""></div>
+            <p style="font-size:11px;color:var(--text2)">Klik untuk ganti foto</p>
+          </div>
+          <input type="file" id="adm-prof-pic" accept="image/*" style="display:none" onchange="Admin.uploadAdminPic(this)">
+          <div class="errbox" id="adm-self-err"></div>
+          <div class="okbox" id="adm-self-ok"></div>
+          <div class="fg"><label>Username Baru</label><input type="text" id="adm-self-user" placeholder="${esc(SESSION.username)}"></div>
+          <div class="fg"><label>Password Baru</label><input type="password" id="adm-self-pass"></div>
+          <div class="fg"><label>Konfirmasi</label><input type="password" id="adm-self-cf"></div>
+          <button class="btn-main" onclick="Admin.saveSelf()">💾 Simpan</button>
+        </div>
+      </div>
+    </div>`:'';
+
+    wrap.innerHTML=`
+    <!-- DASHBOARD -->
+    <div class="tp on" id="tp-dash">
+      <div class="stats-row">
+        <div class="sb cr"><div class="sb-n cr" id="a-total">0</div><div class="sb-l">Total</div></div>
+        <div class="sb cg"><div class="sb-n cg" id="a-avail">0</div><div class="sb-l">Tersedia</div></div>
+        <div class="sb co"><div class="sb-n co" id="a-sold">0</div><div class="sb-l">Terjual</div></div>
+        <div class="sb cp"><div class="sb-n cp" id="a-revs">0</div><div class="sb-l">Ulasan</div></div>
+        <div class="sb cb"><div class="sb-n cb" id="a-views">0</div><div class="sb-l">Views</div></div>
+      </div>
+      <div class="chart-area"><h4>📊 Views Produk (Top 7)</h4><div class="bar-chart" id="views-chart"></div></div>
+      <div class="chart-area"><h4>🎮 Produk per Kategori</h4><div class="bar-chart" id="cat-chart"></div></div>
+      <div class="sec-hd2" style="margin-top:18px"><h3>Produk Terbaru</h3></div>
+      <div id="dash-recent"></div>
+    </div>
+    <!-- PRODUK -->
+    <div class="tp" id="tp-prod">
+      <div class="sec-hd2"><h3>Daftar Produk</h3><button class="btn-sec" onclick="PF.open()">+ Tambah</button></div>
+      <div class="adm-search"><span class="adm-search-icon">🔍</span><input type="text" id="adm-search-inp" placeholder="Cari..." oninput="Admin.filterTable()"></div>
+      <div class="bulk-bar" id="bulk-bar">
+        <span id="bulk-count" style="font-size:12px;font-weight:600;flex:1">0 dipilih</span>
+        <div style="display:flex;gap:5px">
+          <button class="ab tg" onclick="Admin.bulkSold()">Sold</button>
+          <button class="ab ut" onclick="Admin.bulkActive()">Aktif</button>
+          <button class="ab dl" onclick="Admin.bulkDelete()">Hapus</button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th><input type="checkbox" id="chk-all" onchange="Admin.toggleAll(this)"></th><th>#</th><th>Cover</th><th>Nama</th><th>Game</th><th>Harga</th><th>Status</th><th>Views</th><th>Rev</th><th>Aksi</th></tr></thead>
+        <tbody id="adm-tbody"></tbody>
+      </table></div>
+    </div>
+    <!-- ULASAN -->
+    <div class="tp" id="tp-revs">
+      <div class="sec-hd2"><h3>Semua Ulasan</h3><span id="revs-total-lbl" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="adm-revs-wrap"></div>
+    </div>
+    <!-- CHAT -->
+    <div class="tp" id="tp-chat">
+      <div class="sec-hd2"><h3>💬 Live Chat</h3><span id="chat-users-count" style="font-size:12px;color:var(--muted)"></span></div>
+      <div class="adm-chat-layout">
+        <div class="adm-chat-list">
+          <div class="acl-head"><span>Pengguna</span><span id="acl-badge" style="font-size:10px;color:var(--muted)"></span></div>
+          <div class="acl-list" id="acl-list"></div>
+        </div>
+        <div class="adm-chat-main" id="adm-chat-main">
+          <div class="acm-no-user" id="acm-no-user">← Pilih pengguna</div>
+          <div id="acm-chat-area" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+            <div class="acm-head" id="acm-head">
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="acl-avatar-sm" id="acm-avatar"></div>
+                <div><div style="font-weight:700;font-size:13px" id="acm-username">-</div><div style="font-size:10px;color:var(--muted)" id="acm-email">-</div></div>
+              </div>
+              <button class="ab dl" onclick="AdminChat.clearConversation()">🗑 Hapus Chat</button>
+            </div>
+            <div class="acm-msgs" id="acm-msgs"></div>
+            <div class="acm-input-wrap"><input class="acm-input" id="acm-input" placeholder="Balas..." onkeydown="if(event.key==='Enter')AdminChat.sendReply()"><button class="acm-send" onclick="AdminChat.sendReply()">➤</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${ownerTabs}${adminSelfSettings}`;
+  },
+  switchTab(id,btn){
+    document.querySelectorAll('.tp').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.at').forEach(b=>b.classList.remove('on'));
+    const tab=q(id);if(tab)tab.classList.add('on');btn.classList.add('on');
+    if(id==='tp-dash')this.renderDash();
+    if(id==='tp-revs')this.renderRevs();
+    if(id==='tp-sets')applySettings();
+    if(id==='tp-prod')this.renderTable();
+    if(id==='tp-chat'){AdminChat.renderUserList();}
+    if(id==='tp-banner')this.renderBannerManager();
+    if(id==='tp-admins')OwnerPanel.renderList();
+  },
+  logout(){UI.showStore();saveSession(null);updateNavUser();toast('Logout berhasil','info');},
+  renderDash(){
+    const vc=q('views-chart');
+    if(vc){const t=[...DB.products].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,7);const mx=t.reduce((m,p)=>Math.max(m,p.views||0),1);vc.innerHTML=t.length?t.map(p=>`<div class="bar-col"><div class="bar-val">${p.views||0}</div><div class="bar-fill" style="height:${Math.max(4,Math.round(((p.views||0)/mx)*60))}px"></div><div class="bar-lbl">${esc(p.name).slice(0,8)}</div></div>`).join(''):`<div style="color:var(--muted);font-size:11px;text-align:center;width:100%;padding:18px">Belum ada data</div>`;}
+    const cc=q('cat-chart');
+    if(cc){const cats={};DB.products.forEach(p=>{const g=p.game||'Lain';cats[g]=(cats[g]||0)+1;});const ca=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,7);const mx=ca.reduce((m,c)=>Math.max(m,c[1]),1);cc.innerHTML=ca.length?ca.map(([g,c])=>`<div class="bar-col"><div class="bar-val">${c}</div><div class="bar-fill" style="height:${Math.max(4,Math.round((c/mx)*60))}px;background:linear-gradient(180deg,var(--green),rgba(0,230,118,.3))"></div><div class="bar-lbl">${esc(g).slice(0,8)}</div></div>`).join(''):`<div style="color:var(--muted);font-size:11px;text-align:center;width:100%;padding:18px">Belum ada data</div>`;}
+    const dr=q('dash-recent');
+    if(dr){const recent=[...DB.products].sort((a,b)=>b.id-a.id).slice(0,5);if(!recent.length){dr.innerHTML=`<div style="color:var(--muted);font-size:12px;text-align:center;padding:18px">Belum ada produk</div>`;return;}dr.innerHTML=`<div class="tbl-wrap"><table><thead><tr><th>Nama</th><th>Game</th><th>Harga</th><th>Status</th><th>Views</th></tr></thead><tbody>${recent.map(p=>`<tr><td class="td-nm">${esc(p.name)}</td><td>${esc(p.game||'-')}</td><td class="td-pr">${esc(p.price)}</td><td><span class="pill ${p.sold?'sl':'av'}">${p.sold?'SOLD':'Ada'}</span></td><td>${p.views||0}</td></tr>`).join('')}</tbody></table></div>`;}
+    updateStats();
+  },
+  renderTable(){
+    const tb=q('adm-tbody');if(!tb)return;
+    if(!DB.products.length){tb.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:32px">Belum ada produk.</td></tr>`;return;}
+    tb.innerHTML=[...DB.products].reverse().map((p,i)=>{
+      const cover=p.cover||(p.images&&p.images[0])||'';
+      const thumb=cover?`<img src="${esc(cover)}" style="width:38px;height:38px;object-fit:cover;border-radius:7px;border:1px solid var(--border)" onerror="this.style.display='none'">`:`<div style="width:38px;height:38px;font-size:16px;display:flex;align-items:center;justify-content:center;background:var(--bg3);border-radius:7px">${gicon(p.game)}</div>`;
+      const rc=DB.reviews.filter(r=>r.pid===p.id).length;
+      const ck=selectedRows.has(p.id)?'checked':'';
+      return`<tr><td><input type="checkbox" data-id="${p.id}" ${ck} onchange="Admin.toggleRow(this)"></td><td style="color:var(--muted);font-size:10px">${DB.products.length-i}</td><td>${thumb}</td><td class="td-nm">${esc(p.name)}</td><td style="font-size:11px;color:var(--text2)">${esc(p.game||'-')}</td><td class="td-pr">${esc(p.price)}</td><td><span class="pill ${p.sold?'sl':'av'}">${p.sold?'SOLD':'Ada'}</span></td><td>${p.views||0}</td><td style="color:var(--orange)">${rc}</td><td><div class="act-row"><button class="ab ed" onclick="PF.openEdit(${p.id})">Edit</button><button class="ab vw" onclick="Store.openProduct(${p.id})">View</button><button class="ab ${p.sold?'ut':'tg'}" onclick="Admin.toggleSold(${p.id})">${p.sold?'Aktif':'Sold'}</button><button class="ab dl" onclick="Admin.delProd(${p.id})">Hapus</button></div></td></tr>`;
+    }).join('');
+  },
+  filterTable(){const sq=gv('adm-search-inp').toLowerCase();document.querySelectorAll('#adm-tbody tr').forEach(tr=>{tr.style.display=(!sq||tr.textContent.toLowerCase().includes(sq))?'':'none';});},
+  toggleAll(chk){selectedRows.clear();document.querySelectorAll('#adm-tbody input[type=checkbox]').forEach(cb=>{cb.checked=chk.checked;if(chk.checked)selectedRows.add(parseInt(cb.dataset.id));});this.updateBulkBar();},
+  toggleRow(cb){const id=parseInt(cb.dataset.id);if(cb.checked)selectedRows.add(id);else selectedRows.delete(id);this.updateBulkBar();},
+  updateBulkBar(){const bb=q('bulk-bar'),bc=q('bulk-count');if(bb)bb.classList.toggle('on',selectedRows.size>0);if(bc)bc.textContent=`${selectedRows.size} dipilih`;},
+  bulkSold(){selectedRows.forEach(id=>{const p=DB.products.find(x=>x.id===id);if(p)p.sold=true;});save();this.renderTable();Store.renderGrid();updateStats();selectedRows.clear();this.updateBulkBar();toast('Ditandai Sold');},
+  bulkActive(){selectedRows.forEach(id=>{const p=DB.products.find(x=>x.id===id);if(p)p.sold=false;});save();this.renderTable();Store.renderGrid();updateStats();selectedRows.clear();this.updateBulkBar();toast('Diaktifkan');},
+  bulkDelete(){if(!confirm(`Hapus ${selectedRows.size} produk?`))return;DB.products=DB.products.filter(p=>!selectedRows.has(p.id));DB.reviews=DB.reviews.filter(r=>!selectedRows.has(r.pid));save();this.renderTable();Store.renderGrid();buildControls();updateStats();selectedRows.clear();this.updateBulkBar();toast('Dihapus','info');},
+  toggleSold(id){const p=DB.products.find(x=>x.id===id);if(!p)return;p.sold=!p.sold;save();updateStats();Store.renderGrid();this.renderTable();toast(p.sold?`Sold`:`Aktif`);},
+  delProd(id){const p=DB.products.find(x=>x.id===id);if(!p||!confirm(`Hapus "${p.name}"?`))return;DB.products=DB.products.filter(x=>x.id!==id);DB.reviews=DB.reviews.filter(r=>r.pid!==id);DB.cart=DB.cart.filter(c=>c!==id);DB.wishlist=DB.wishlist.filter(w=>w!==id);save();updateStats();buildControls();Store.renderGrid();this.renderTable();this.renderDash();toast('Dihapus','info');},
+  renderRevs(){const w=q('adm-revs-wrap');const lbl=q('revs-total-lbl');if(lbl)lbl.textContent=`${DB.reviews.length} ulasan`;if(!w)return;if(!DB.reviews.length){w.innerHTML=`<div style="text-align:center;padding:36px;color:var(--muted);font-size:13px">Belum ada ulasan.</div>`;return;}w.innerHTML=[...DB.reviews].sort((a,b)=>b.ts-a.ts).map(r=>{const p=DB.products.find(x=>x.id===r.pid);return`<div class="rev-adm-item"><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:12px;margin-bottom:2px">${esc(r.name)} <span style="color:var(--orange)">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span></div><div style="font-size:10px;color:var(--text2);margin-bottom:3px">📦 ${p?esc(p.name):'(produk dihapus)'}</div><div style="font-size:12px;line-height:1.5">${esc(r.text)}</div><div style="font-size:10px;color:var(--muted);margin-top:3px">${fdate(r.ts)}</div></div><button class="ab dl" onclick="Admin.delRev(${r.id})">Hapus</button></div>`;}).join('');},
+  delRev(id){if(!confirm('Hapus ulasan ini?'))return;DB.reviews=DB.reviews.filter(r=>r.id!==id);save();this.renderRevs();Store.renderGrid();updateStats();toast('Ulasan dihapus','info');},
+  // Banner manager
+  renderBannerManager(){
+    const wrap=q('banner-thumbs');if(!wrap)return;
+    const imgs=DB.settings.bannerImages||[];
+    wrap.innerHTML=imgs.map((src,i)=>`<div class="img-th" style="width:100px;height:56px"><img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'"><button class="img-th-x" onclick="Admin.removeBanner(${i})">✕</button></div>`).join('');
+  },
+  onBannerUpload(input){
+    const files=Array.from(input.files);let done=0;if(!files.length)return;
+    if(!DB.settings.bannerImages)DB.settings.bannerImages=[];
+    files.forEach(f=>{if(f.size>3*1024*1024){toast('File terlalu besar (maks 3MB)','warn');done++;return;}const r=new FileReader();r.onload=e=>{DB.settings.bannerImages.push(e.target.result);done++;if(done===files.length){save();this.renderBannerManager();toast('Banner diupload ✅');}};r.readAsDataURL(f);});input.value='';
+  },
+  addBannerUrl(){const u=gv('banner-url-inp').trim();if(!u){toast('URL kosong','err');return;}if(!DB.settings.bannerImages)DB.settings.bannerImages=[];DB.settings.bannerImages.push(u);sv('banner-url-inp','');this.renderBannerManager();toast('Banner URL ditambahkan');},
+  removeBanner(i){DB.settings.bannerImages.splice(i,1);this.renderBannerManager();},
+  saveBanners(){save();BannerSlider.init();this.renderBannerManager();toast('Banner disimpan & diterapkan ✅');},
+  // settings
+  saveInfo(){
+    DB.settings.storeName=gv('set-name')||'AE Store';DB.settings.tagline=gv('set-tagline')||'';
+    DB.settings.wa=gv('set-wa')||'';DB.settings.waMsg=gv('set-wa-msg')||'';DB.settings.promoText=gv('set-promo')||'';
+    save();applySettings();Store.renderGrid();toast('Pengaturan tersimpan ✅');
+  },
+  togglePromo(chk){DB.settings.promoOn=chk.checked;save();applySettings();toast(chk.checked?'Banner aktif':'Banner disembunyikan','info');},
+  saveTheme(){DB.settings.clrAc=gv('c-ac');DB.settings.clrBg=gv('c-bg');DB.settings.clrCd=gv('c-cd');save();applySettings();toast('Tema diterapkan 🎨');},
+  resetTheme(){DB.settings.clrAc=DEFAULTS.clrAc;DB.settings.clrBg=DEFAULTS.clrBg;DB.settings.clrCd=DEFAULTS.clrCd;save();applySettings();toast('Tema direset','info');},
+  uploadLogo(input){const f=input.files[0];if(!f)return;if(f.size>2*1024*1024){toast('Maks 2MB!','err');return;}const r=new FileReader();r.onload=e=>{DB.settings.logo=e.target.result;save();applySettings();toast('Logo diupdate 📸');};r.readAsDataURL(f);input.value='';},
+  uploadOwnerPic(input){const f=input.files[0];if(!f)return;if(f.size>2*1024*1024){toast('Maks 2MB!','err');return;}const r=new FileReader();r.onload=e=>{DB.settings.ownerPhoto=e.target.result;const oi=q('owner-pic-img');if(oi)oi.src=e.target.result;if(SESSION&&SESSION.role==='owner'){SESSION.photo=e.target.result;saveSession(SESSION);updateNavUser();}save();toast('Foto owner diupdate 📸');};r.readAsDataURL(f);input.value='';},
+  changePass(){const old=gv('pw-old'),nw=gv('pw-new'),cf=gv('pw-cf');const err=q('pw-err');err.style.display='none';if(old!==DB.settings.password){err.textContent='❌ Password lama salah.';err.style.display='block';return;}if(nw.length<4){err.textContent='❌ Min 4 karakter.';err.style.display='block';return;}if(nw!==cf){err.textContent='❌ Tidak cocok.';err.style.display='block';return;}DB.settings.password=nw;save();['pw-old','pw-new','pw-cf'].forEach(id=>sv(id,''));toast('Password diubah 🔐');},
+  exportData(){const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`aestore-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);toast('Exported 📤');},
+  importData(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const imp=JSON.parse(e.target.result);if(!imp.products)throw new Error('Invalid');DB=imp;ensureDB();save();applySettings();updateStats();buildControls();Store.renderGrid();this.buildUI();toast(`Import sukses: ${DB.products.length} produk ✅`);}catch(err){toast('File tidak valid!','err');}};r.readAsText(f);input.value='';},
+  resetAll(){if(!confirm('⚠️ Reset SEMUA data?'))return;if(!confirm('Konfirmasi reset total.'))return;DB.products=[];DB.reviews=[];DB.cart=[];DB.wishlist=[];DB.users=[];DB.admins=[];DB.chats={};DB.chatMeta={};DB.settings={};ensureDB();save();applySettings();updateStats();buildControls();Store.renderGrid();this.buildUI();toast('Reset total','warn');},
+  // Admin self profile
+  uploadAdminPic(input){const f=input.files[0];if(!f)return;if(f.size>2*1024*1024){toast('Maks 2MB!','err');return;}const r=new FileReader();r.onload=e=>{const pv=q('adm-prof-preview');if(pv)pv.src=e.target.result;SESSION._newPhoto=e.target.result;};r.readAsDataURL(f);input.value='';},
+  saveSelf(){
+    if(!SESSION||SESSION.role!=='admin')return;
+    const adm=DB.admins.find(a=>a.id===SESSION.id);if(!adm)return;
+    const newUser=(gv('adm-self-user')||'').trim();const newPass=(gv('adm-self-pass')||'').trim();const cf=(gv('adm-self-cf')||'').trim();
+    const err=q('adm-self-err'),ok=q('adm-self-ok');err.style.display='none';ok.style.display='none';
+    if(newUser&&newUser!==adm.username){
+      if(DB.admins.find(a=>a.username.toLowerCase()===newUser.toLowerCase()&&a.id!==adm.id)){err.textContent='❌ Username sudah dipakai.';err.style.display='block';return;}
+      adm.username=newUser;SESSION.username=newUser;
+    }
+    if(newPass){if(newPass.length<4){err.textContent='❌ Min 4 karakter.';err.style.display='block';return;}if(newPass!==cf){err.textContent='❌ Tidak cocok.';err.style.display='block';return;}adm.passHash=hashPass(newPass);}
+    if(SESSION._newPhoto){adm.photo=SESSION._newPhoto;SESSION.photo=SESSION._newPhoto;delete SESSION._newPhoto;}
+    save();saveSession(SESSION);ok.textContent='✅ Profil disimpan!';ok.style.display='block';toast('Profil admin diupdate ✅');
+  }
+};
+
+/* ══════════ CONFETTI ══════════ */
+function spawnConfetti(){
+  const colors=['#e8000d','#ff4040','#ffaa00','#00e676','#4488ff','#a855f7'];
+  for(let i=0;i<18;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${20+Math.random()*60}%;top:${15+Math.random()*40}%;background:${colors[Math.floor(Math.random()*colors.length)]};animation-delay:${Math.random()*.5}s;animation-duration:${1+Math.random()}s`;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}
+}
+
+/* ══════════ KEYBOARD ══════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));
+    document.querySelectorAll('.adm-ov.on').forEach(o=>o.classList.remove('on'));
+    Cart.close();ChatWidget.close();
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();const si=q('search-input')||q('search-input-m');if(si){si.focus();si.select();}}
+});
+
+/* ══════════ BOOT ══════════ */
+(function boot(){
+  applySettings();
+  updateStats();
+  buildControls();
+  Store.renderGrid();
+  Cart.updateBadge();
+  updateNavUser();
+  if(SESSION&&SESSION.role==='user')ChatWidget.init();
+  BannerSlider.init();
+  AdminChat.startPoll();
+})();
+</script>
+</body>
+</html>
